@@ -10,13 +10,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cl.duoc.rinconsur.viewmodel.MainViewModel
+import cl.duoc.rinconsur.viewmodel.IngresoViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormularioEntradaScreen(
     numeroEntrada: Int,
-    viewModel: MainViewModel = viewModel()
+    viewModel: IngresoViewModel = viewModel(),
+    onVolver: () -> Unit = {}
 ) {
     // Opciones según el caso de estudio de Rincón Sur
     val tiposFlujo = listOf(
@@ -38,7 +39,7 @@ fun FormularioEntradaScreen(
             TopAppBar(
                 title = { Text("Acceso / Puerta $numeroEntrada") },
                 navigationIcon = {
-                    IconButton(onClick = { viewModel.navigateUp() }) {
+                    IconButton(onClick = onVolver) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Volver"

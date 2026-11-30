@@ -18,13 +18,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.duoc.rinconsur.R
-import cl.duoc.rinconsur.viewmodel.MainViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import cl.duoc.rinconsur.navigation.Screen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreenCompacta(viewModel: MainViewModel = viewModel(), nombreUsuario: String = "", onCerrarSesion: () -> Unit) {
+fun HomeScreenCompacta(
+    nombreUsuario: String = "",
+    onNavegarAEntrada: (Int) -> Unit = {},
+    onNavegarAResultados: () -> Unit = {},
+    onNavegarAPerfil: () -> Unit = {},
+    onCerrarSesion: () -> Unit = {}
+) {
     var menuExpanded by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -64,7 +67,7 @@ fun HomeScreenCompacta(viewModel: MainViewModel = viewModel(), nombreUsuario: St
                                 text = { Text("Ver Resultados / Estadísticas") },
                                 onClick = {
                                     menuExpanded = false
-                                    viewModel.navigateTo(Screen.Resultados)
+                                    onNavegarAResultados()
                                 }
                             )
 
@@ -75,14 +78,12 @@ fun HomeScreenCompacta(viewModel: MainViewModel = viewModel(), nombreUsuario: St
                             )
 
                             DropdownMenuItem(
-                                text = { Text("Ver mi perfil")},
+                                text = { Text("Ver mi perfil") },
                                 onClick = {
                                     menuExpanded = false
-                                    viewModel.navigateTo(Screen.Perfil)
+                                    onNavegarAPerfil()
                                 }
                             )
-
-
 
                             // Opción Salir
                             DropdownMenuItem(
@@ -141,13 +142,13 @@ fun HomeScreenCompacta(viewModel: MainViewModel = viewModel(), nombreUsuario: St
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             ElevatedButton(
-                                onClick = { viewModel.navigateTo(Screen.VerificarEntrada(1)) },
+                                onClick = { onNavegarAEntrada(1) },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Text("Entrada 1")
                             }
                             ElevatedButton(
-                                onClick = { viewModel.navigateTo(Screen.VerificarEntrada(2)) },
+                                onClick = { onNavegarAEntrada(2) },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Text("Entrada 2")
@@ -159,13 +160,13 @@ fun HomeScreenCompacta(viewModel: MainViewModel = viewModel(), nombreUsuario: St
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             ElevatedButton(
-                                onClick = { viewModel.navigateTo(Screen.VerificarEntrada(3)) },
+                                onClick = { onNavegarAEntrada(3) },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Text("Entrada 3")
                             }
                             ElevatedButton(
-                                onClick = { viewModel.navigateTo(Screen.VerificarEntrada(4)) },
+                                onClick = { onNavegarAEntrada(4) },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Text("Entrada 4")
@@ -177,7 +178,7 @@ fun HomeScreenCompacta(viewModel: MainViewModel = viewModel(), nombreUsuario: St
 
                     // Botón para ir directo a Resultados
                     OutlinedButton(
-                        onClick = { viewModel.navigateTo(Screen.Resultados) },
+                        onClick = { onNavegarAResultados() },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Ver Resultados y Estadísticas por Puerta")
@@ -198,4 +199,3 @@ fun HomeScreenCompacta(viewModel: MainViewModel = viewModel(), nombreUsuario: St
         }
     }
 }
-
