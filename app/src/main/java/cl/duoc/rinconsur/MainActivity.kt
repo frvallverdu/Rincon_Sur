@@ -1,53 +1,51 @@
 package cl.duoc.rinconsur
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import cl.duoc.rinconsur.navigation.NavigationEvent
-import cl.duoc.rinconsur.navigation.Screen
-import cl.duoc.rinconsur.ui.screens.FormularioEntradaScreen
-import cl.duoc.rinconsur.ui.screens.HomeScreen
-import cl.duoc.rinconsur.ui.screens.ResultadosScreen
-import cl.duoc.rinconsur.viewmodel.MainViewModel
-import kotlinx.coroutines.flow.collectLatest
 import cl.duoc.rinconsur.data.local.database.AppDatabase
 import cl.duoc.rinconsur.data.local.storage.UserSessionPrefs
 import cl.duoc.rinconsur.data.repository.UserRepository
+import cl.duoc.rinconsur.navigation.Screen
+import cl.duoc.rinconsur.ui.screens.EditarPerfilScreen
+import cl.duoc.rinconsur.ui.screens.FormularioEntradaScreen
+import cl.duoc.rinconsur.ui.screens.HomeScreen
+import cl.duoc.rinconsur.ui.screens.LoginScreen
+import cl.duoc.rinconsur.ui.screens.PerfilScreen
+import cl.duoc.rinconsur.ui.screens.RegistroScreen
+import cl.duoc.rinconsur.ui.screens.ResultadosScreen
+import cl.duoc.rinconsur.ui.screens.UbicacionRoute
 import cl.duoc.rinconsur.viewmodel.AuthViewModel
 import cl.duoc.rinconsur.viewmodel.AuthViewModelFactory
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cl.duoc.rinconsur.ui.screens.LoginScreen
-import cl.duoc.rinconsur.ui.screens.RegistroScreen
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
 import cl.duoc.rinconsur.viewmodel.EstadoSesion
-import androidx.compose.ui.unit.dp
-import android.widget.Toast
-import androidx.compose.ui.platform.LocalContext
-import androidx.activity.compose.BackHandler
-import cl.duoc.rinconsur.ui.screens.UbicacionRoute
-import cl.duoc.rinconsur.ui.screens.PerfilScreen
-import cl.duoc.rinconsur.ui.screens.EditarPerfilScreen
+import cl.duoc.rinconsur.viewmodel.IngresoViewModel
 
 class MainActivity : ComponentActivity() {
 
-    private val mainViewModel: MainViewModel by viewModels()
+    private val ingresoViewModel: IngresoViewModel by viewModels()
 
     private val authViewModel: AuthViewModel by viewModels {
         val database = AppDatabase.getDatabase(applicationContext)
@@ -58,6 +56,7 @@ class MainActivity : ComponentActivity() {
         )
         AuthViewModelFactory(repository)
     }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -68,47 +67,6 @@ class MainActivity : ComponentActivity() {
                 val estadoSesion by authViewModel.estadoSesion.collectAsStateWithLifecycle()
                 val nombreUsuario by authViewModel.nombreUsuario.collectAsStateWithLifecycle(initialValue = "")
                 val context = LocalContext.current
-
-                // Recolector de eventos de navegación emitidos por el ViewModel
-                LaunchedEffect(Unit) {
-                    mainViewModel.navigationEvents.collectLatest { event ->
-                        when (event) {
-                            is NavigationEvent.NavigateTo -> {
-                                val destinationRoute = when (val screen = event.route) {
-                                    Screen.Login -> screen.route
-                                    Screen.Registro -> screen.route
-                                    Screen.Ubicacion -> screen.route
-                                    Screen.Perfil -> screen.route
-                                    Screen.EditarPerfil -> screen.route
-                                    is Screen.Inicio -> screen.route
-                                    is Screen.Resultados -> screen.route
-                                    is Screen.VerificarEntrada -> screen.buildRoute()
-                                    is Screen.Entrada -> screen.buildRoute()
-                                }
-                                navController.navigate(destinationRoute) {
-                                    event.popUpToRoute?.let { target ->
-                                        val popRoute = when (target) {
-                                            Screen.Login -> target.route
-                                            Screen.Registro -> target.route
-                                            Screen.Ubicacion -> target.route
-                                            Screen.Perfil -> target.route
-                                            Screen.EditarPerfil -> target.route
-                                            is Screen.Inicio -> target.route
-                                            is Screen.Resultados -> target.route
-                                            is Screen.Entrada -> target.buildRoute()
-                                            is Screen.VerificarEntrada -> target.buildRoute()
-                                        }
-                                        popUpTo(popRoute) { inclusive = event.inclusive }
-                                    }
-                                    launchSingleTop = event.singleTop
-                                }
-                            }
-
-                            is NavigationEvent.PopBackStack -> navController.popBackStack()
-                            is NavigationEvent.NavigateUp -> navController.navigateUp()
-                        }
-                    }
-                }
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     when (estadoSesion) {
@@ -159,7 +117,7 @@ class MainActivity : ComponentActivity() {
                                 }
                                 composable(Screen.Registro.route) {
                                     BackHandler {
-                                        if (!authState.estaCargando){
+                                        if (!authState.estaCargando) {
                                             authViewModel.limpiarFormulario()
                                             navController.popBackStack()
                                         }
@@ -191,21 +149,42 @@ class MainActivity : ComponentActivity() {
                                 }
                                 // Ruta de inicio
                                 composable(Screen.Inicio.route) {
-                                    HomeScreen(viewModel = mainViewModel, nombreUsuario = nombreUsuario, onCerrarSesion = authViewModel::cerrarSesion)
+                                    HomeScreen(
+                                        nombreUsuario = nombreUsuario,
+                                        onNavegarAEntrada = { numeroEntrada ->
+                                            navController.navigate(Screen.VerificarEntrada(numeroEntrada).buildRoute()) {
+                                                launchSingleTop = true
+                                            }
+                                        },
+                                        onNavegarAResultados = {
+                                            navController.navigate(Screen.Resultados.route) {
+                                                launchSingleTop = true
+                                            }
+                                        },
+                                        onNavegarAPerfil = {
+                                            navController.navigate(Screen.Perfil.route) {
+                                                launchSingleTop = true
+                                            }
+                                        },
+                                        onCerrarSesion = authViewModel::cerrarSesion
+                                    )
                                 }
 
                                 // Ruta de resultados / estadísticas
                                 composable(Screen.Resultados.route) {
-                                    ResultadosScreen(viewModel = mainViewModel)
+                                    ResultadosScreen(
+                                        viewModel = ingresoViewModel,
+                                        onVolver = { navController.navigateUp() }
+                                    )
                                 }
 
-                                composable(Screen.Perfil.route){
+                                composable(Screen.Perfil.route) {
                                     val estadoPerfil by authViewModel.estadoPerfil.collectAsStateWithLifecycle()
                                     PerfilScreen(
                                         estado = estadoPerfil,
                                         onEditar = {
                                             authViewModel.prepararEdicionPerfil()
-                                            navController.navigate(Screen.EditarPerfil.route){
+                                            navController.navigate(Screen.EditarPerfil.route) {
                                                 launchSingleTop = true
                                             }
                                         },
@@ -214,10 +193,10 @@ class MainActivity : ComponentActivity() {
                                         }
                                     )
                                 }
-                                composable(Screen.EditarPerfil.route){
+                                composable(Screen.EditarPerfil.route) {
                                     val estadoEdicion by authViewModel.estadoEdicion.collectAsStateWithLifecycle()
-                                    LaunchedEffect(estadoEdicion.guardadoCompletado){
-                                        if (estadoEdicion.guardadoCompletado){
+                                    LaunchedEffect(estadoEdicion.guardadoCompletado) {
+                                        if (estadoEdicion.guardadoCompletado) {
                                             Toast.makeText(
                                                 context,
                                                 "Perfil Actualizado.",
@@ -228,17 +207,17 @@ class MainActivity : ComponentActivity() {
                                     }
                                     EditarPerfilScreen(
                                         estado = estadoEdicion,
-                                        onNombreChange =  authViewModel::actualizarNombrePerfil,
+                                        onNombreChange = authViewModel::actualizarNombrePerfil,
                                         onEmailChange = authViewModel::actualizarEmailPerfil,
                                         onFotoChange = authViewModel::actualizarFotoPerfil,
                                         onGuardar = authViewModel::guardarPerfil,
-                                        onCancelar = { navController.popBackStack()}
+                                        onCancelar = { navController.popBackStack() }
                                     )
                                 }
                                 composable(
                                     route = Screen.VerificarEntrada.ROUTE,
                                     arguments = listOf(
-                                        navArgument("numeroEntrada"){
+                                        navArgument("numeroEntrada") {
                                             type = NavType.IntType
                                         }
                                     )
@@ -270,26 +249,27 @@ class MainActivity : ComponentActivity() {
                                         backStackEntry.arguments?.getInt("numeroEntrada") ?: 1
                                     FormularioEntradaScreen(
                                         numeroEntrada = numeroEntrada,
-                                        viewModel = mainViewModel
+                                        viewModel = ingresoViewModel,
+                                        onVolver = { navController.navigateUp() }
                                     )
                                 }
                             }
-                            LaunchedEffect(estadoSesion){
+                            LaunchedEffect(estadoSesion) {
                                 val rutaActual = navController.currentDestination?.route
                                 val estaEnAutenticacion =
                                     rutaActual == Screen.Login.route || rutaActual == Screen.Registro.route
-                                if (estadoSesion == EstadoSesion.ConSesion && estaEnAutenticacion){
-                                    navController.navigate(Screen.Inicio.route){
-                                        popUpTo(navController.graph.id){
+                                if (estadoSesion == EstadoSesion.ConSesion && estaEnAutenticacion) {
+                                    navController.navigate(Screen.Inicio.route) {
+                                        popUpTo(navController.graph.id) {
                                             inclusive = true
                                         }
                                         launchSingleTop = true
                                     }
                                 } else if (
                                     estadoSesion == EstadoSesion.SinSesion && !estaEnAutenticacion
-                                ){
-                                    navController.navigate(Screen.Login.route){
-                                        popUpTo(navController.graph.id){
+                                ) {
+                                    navController.navigate(Screen.Login.route) {
+                                        popUpTo(navController.graph.id) {
                                             inclusive = true
                                         }
                                         launchSingleTop = true
@@ -303,4 +283,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-

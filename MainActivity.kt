@@ -21,7 +21,7 @@ import cl.duoc.rinconsur.navigation.Screen
 import cl.duoc.rinconsur.ui.screens.FormularioEntradaScreen
 import cl.duoc.rinconsur.ui.screens.HomeScreen
 import cl.duoc.rinconsur.ui.screens.ResultadosScreen
-import cl.duoc.rinconsur.viewmodel.MainViewModel
+import cl.duoc.rinconsur.viewmodel.IngresoViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 /**
@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.collectLatest
 class MainActivity : ComponentActivity() {
 
     // Instancia compartida del ViewModel en el ciclo de vida de la Activity
-    private val mainViewModel: MainViewModel by viewModels()
+    private val mainViewModel: IngresoViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

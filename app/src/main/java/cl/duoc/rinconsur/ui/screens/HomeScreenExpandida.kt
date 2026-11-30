@@ -13,16 +13,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.rinconsur.R
-import cl.duoc.rinconsur.navigation.Screen
-import cl.duoc.rinconsur.viewmodel.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreenExpandida(viewModel: MainViewModel = viewModel(), nombreUsuario: String = "") {
+fun HomeScreenExpandida(
+    nombreUsuario: String = "",
+    onNavegarAEntrada: (Int) -> Unit = {}
+) {
     Box(modifier = Modifier.fillMaxSize()) {
 
         // Imagen de fondo
@@ -54,7 +53,6 @@ fun HomeScreenExpandida(viewModel: MainViewModel = viewModel(), nombreUsuario: S
                     containerColor = Color.White.copy(alpha = 0.9f)
                 )
             ) {
-                // DIVISIÓN EN 2 COLUMNAS PRINCIPALES (Row)
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
@@ -62,7 +60,6 @@ fun HomeScreenExpandida(viewModel: MainViewModel = viewModel(), nombreUsuario: S
                     horizontalArrangement = Arrangement.spacedBy(32.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Columna Izquierda: Presentación y Logo
                     Column(
                         modifier = Modifier.weight(1f),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -86,7 +83,6 @@ fun HomeScreenExpandida(viewModel: MainViewModel = viewModel(), nombreUsuario: S
                         )
                     }
 
-                    // Columna Derecha: Selección de Entradas
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -107,7 +103,7 @@ fun HomeScreenExpandida(viewModel: MainViewModel = viewModel(), nombreUsuario: S
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 ElevatedButton(
-                                    onClick = { viewModel.navigateTo(Screen.Entrada(1)) },
+                                    onClick = { onNavegarAEntrada(1) },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(56.dp)
@@ -115,7 +111,7 @@ fun HomeScreenExpandida(viewModel: MainViewModel = viewModel(), nombreUsuario: S
                                     Text("Entrada 1")
                                 }
                                 ElevatedButton(
-                                    onClick = { viewModel.navigateTo(Screen.Entrada(2)) },
+                                    onClick = { onNavegarAEntrada(2) },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(56.dp)
@@ -129,7 +125,7 @@ fun HomeScreenExpandida(viewModel: MainViewModel = viewModel(), nombreUsuario: S
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 ElevatedButton(
-                                    onClick = { viewModel.navigateTo(Screen.Entrada(3)) },
+                                    onClick = { onNavegarAEntrada(3) },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(56.dp)
@@ -137,7 +133,7 @@ fun HomeScreenExpandida(viewModel: MainViewModel = viewModel(), nombreUsuario: S
                                     Text("Entrada 3")
                                 }
                                 ElevatedButton(
-                                    onClick = { viewModel.navigateTo(Screen.Entrada(4)) },
+                                    onClick = { onNavegarAEntrada(4) },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(56.dp)
