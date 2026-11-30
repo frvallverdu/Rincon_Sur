@@ -183,17 +183,6 @@ fun HomeScreenCompacta(
                     ) {
                         Text("Ver Resultados y Estadísticas por Puerta")
                     }
-
-                    // Logo
-                    Image(
-                        painter = painterResource(id = R.drawable.logo),
-                        contentDescription = "Logo Rincon Sur",
-                        modifier = Modifier
-                            .size(150.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .alpha(0.1f),
-                        contentScale = ContentScale.Fit
-                    )
                 }
             }
         }
