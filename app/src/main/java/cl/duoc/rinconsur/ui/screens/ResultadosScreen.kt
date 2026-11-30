@@ -21,7 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.rinconsur.model.IngresoRegistro
-import cl.duoc.rinconsur.viewmodel.MainViewModel
+import cl.duoc.rinconsur.viewmodel.IngresoViewModel
 
 private val ClienteColor = Color(0xFF287A5B)
 private val TransitoColor = Color(0xFFE6A23C)
@@ -29,11 +29,12 @@ private val EdadColors = listOf(Color(0xFF5376C5), Color(0xFF8D69B2), Color(0xFF
 
 @Composable
 fun ResultadosScreen(
-    viewModel: MainViewModel = viewModel(),
+    viewModel: IngresoViewModel = viewModel(),
+    onVolver: () -> Unit = {}
 ) {
     ResultadosContent(
         registrosPorPuerta = viewModel.registrosPorPuerta,
-        onBack = { viewModel.navigateUp() },
+        onBack = onVolver,
     )
 }
 
