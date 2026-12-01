@@ -1,34 +1,29 @@
 package cl.duoc.rinconsur.data.repository
 
-/* Comentario general: Este repositorio consulta y registra los ingresos usando la API del monolito. */
-
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
-import cl.duoc.rinconsur.data.remote.RetrofitClient
-import cl.duoc.rinconsur.data.remote.api.IngresoApiService
-import cl.duoc.rinconsur.data.remote.dto.IngresoDto
+import cl.duoc.rinconsur.data.local.database.IngresoDao
+import cl.duoc.rinconsur.data.local.database.entity.IngresoEntity
 import cl.duoc.rinconsur.model.IngresoRegistro
-import java.io.IOException
-import kotlinx.coroutines.CancellationException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
+import kotlinx.coroutines.flow.first
 
 class IngresoRepository(
-    private val ingresoApiService: IngresoApiService = RetrofitClient.ingresoApiService
+    private val ingresoDao: IngresoDao
 ) {
-    val registrosPorPuerta = mutableStateMapOf<Int, MutableMap<String, MutableList<IngresoRegistro>>>()
+    val registrosPorPuerta =
+        mutableStateMapOf<Int, MutableMap<String, MutableList<IngresoRegistro>>>()
 
     suspend fun cargarIngresos() {
-        val response = try {
-            ingresoApiService.obtenerIngresos()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            throw IOException("No fue posible conectar con el servidor", error)
-        }
-        if (!response.isSuccessful) throw IOException("Error al cargar ingresos (HTTP ${response.code()})")
         registrosPorPuerta.clear()
-        response.body().orEmpty().map { ingreso ->
-            ingreso.toRegistro()
-        }.forEach(::agregarRegistro)
+
+        ingresoDao.listarIngresos()
+            .first()
+            .map { it.toRegistro() }
+            .forEach(::agregarRegistro)
     }
 
     suspend fun registrarIngreso(
@@ -37,33 +32,53 @@ class IngresoRepository(
         rangoEdad: String,
         cantidadAcompanantes: Int
     ) {
-        val registro = IngresoRegistro(numeroPuerta, tipoFlujo, rangoEdad, cantidadAcompanantes)
-        val dto = IngresoDto(
-            numeroEntrada = registro.numeroEntrada,
-            tipoFlujo = registro.tipoFlujo,
-            rangoEdad = registro.rangoEdad,
-            cantidadAcompanantes = registro.cantidadAcompanantes,
-            fechaHora = registro.fechaHora
+        val ingreso = IngresoEntity(
+            idLocal = UUID.randomUUID().toString(),
+            numeroEntrada = numeroPuerta,
+            tipoFlujo = tipoFlujo,
+            rangoEdad = rangoEdad,
+            cantidadAcompanantes = cantidadAcompanantes,
+            fechaHoraIso = SimpleDateFormat(
+                "yyyy-MM-dd'T'HH:mm:ss",
+                Locale.ROOT
+            ).format(Date())
         )
-        val response = try {
-            ingresoApiService.registrarIngreso(dto)
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            throw IOException("No fue posible conectar con el servidor", error)
-        }
-        if (!response.isSuccessful) throw IOException("El servidor rechazó el ingreso (HTTP ${response.code()})")
-        agregarRegistro((response.body() ?: dto).toRegistro())
+
+        ingresoDao.insertar(ingreso)
+        agregarRegistro(ingreso.toRegistro())
     }
 
-    private fun IngresoDto.toRegistro() = IngresoRegistro(
-        numeroEntrada, tipoFlujo, rangoEdad, cantidadAcompanantes, fechaHora
-    )
+    private fun IngresoEntity.toRegistro(): IngresoRegistro {
+        val fechaParseada = SimpleDateFormat(
+            "yyyy-MM-dd'T'HH:mm:ss",
+            Locale.ROOT
+        ).parse(fechaHoraIso)
+
+        val fechaVisible = fechaParseada?.let {
+            SimpleDateFormat(
+                "dd/MM/yyyy HH:mm:ss",
+                Locale.getDefault()
+            ).format(it)
+        } ?: fechaHoraIso
+
+        return IngresoRegistro(
+            numeroEntrada = numeroEntrada,
+            tipoFlujo = tipoFlujo,
+            rangoEdad = rangoEdad,
+            cantidadAcompanantes = cantidadAcompanantes,
+            fechaHora = fechaVisible
+        )
+    }
 
     private fun agregarRegistro(registro: IngresoRegistro) {
-        val porTipo = registrosPorPuerta.getOrPut(registro.numeroEntrada) {
-            mutableMapOf("Cliente" to mutableStateListOf(), "Transeúnte" to mutableStateListOf())
-        }
+        val porTipo: MutableMap<String, MutableList<IngresoRegistro>> =
+            registrosPorPuerta.getOrPut(registro.numeroEntrada) {
+                mutableMapOf(
+                    "Cliente" to mutableStateListOf(),
+                    "Transeúnte" to mutableStateListOf()
+                )
+            }
+
         porTipo[registro.tipoFlujo]?.add(registro)
     }
 }

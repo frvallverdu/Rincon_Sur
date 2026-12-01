@@ -17,6 +17,8 @@ navigationCompose = "2.10.2"
 camerax = "1.6.2"
 coil = "2.7.0"
 material3 = "1.4.0"
+room = "2.8.5"
+kspPlugin = "2.3.14"
 
 # Retrofit y OkHttp (API REST / Monolito MySQL)
 retrofit = "2.11.0"
@@ -69,6 +71,8 @@ coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coi
 retrofitCore = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofitConverterGson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" }
 okhttpLoggingInterceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
+androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 
 # Lifecycle y ViewModel.
 
@@ -99,4 +103,5 @@ material3 = { group = "androidx.compose.material3", name = "material3", version.
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "kspPlugin" }
 

@@ -5,6 +5,7 @@ package cl.duoc.rinconsur.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import cl.duoc.rinconsur.data.local.database.Database
 import cl.duoc.rinconsur.data.repository.IngresoRepository
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +16,11 @@ import kotlinx.coroutines.CancellationException
  * IngresoViewModel administra el estado del flujo e historial de ingresos por puerta.
  */
 class IngresoViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = IngresoRepository()
+
+    private val database = Database.obtenerInstancia(application)
+    private val repository = IngresoRepository(
+        Database.obtenerInstancia(application).ingresoDao()
+    )
     private val _mensajeRegistro = MutableStateFlow<String?>(null)
     val mensajeRegistro = _mensajeRegistro.asStateFlow()
 
@@ -26,7 +31,7 @@ class IngresoViewModel(application: Application) : AndroidViewModel(application)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                _mensajeRegistro.value = "No se pudieron cargar los ingresos desde el servidor."
+                _mensajeRegistro.value = "No se pudo guardar el ingreso en el dispositivo."
             }
         }
     }
@@ -52,7 +57,7 @@ class IngresoViewModel(application: Application) : AndroidViewModel(application)
                     rangoEdad = rangoEdad,
                     cantidadAcompanantes = cantidadAcompanantes
                 )
-                _mensajeRegistro.value = "Ingreso guardado en el servidor"
+                _mensajeRegistro.value = "Ingreso guardado en el dispositivo"
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
