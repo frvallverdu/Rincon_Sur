@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.domain.validation
 
+/* Comentario general: Esta lógica compara la ubicación actual con la ubicación permitida para decidir si se puede continuar. */
+
 import android.location.Location
 import cl.duoc.rinconsur.model.ConfiguracionUbicacion
 import cl.duoc.rinconsur.model.ResultadoUbicacion

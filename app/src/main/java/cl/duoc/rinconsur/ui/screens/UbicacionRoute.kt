@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.ui.screens
 
+/* Comentario general: Esta ruta conecta la pantalla de ubicación con el ViewModel y maneja sus acciones. */
+
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult

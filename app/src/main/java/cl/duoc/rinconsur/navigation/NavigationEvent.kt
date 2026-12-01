@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.navigation
 
+/* Comentario general: Este modelo representa las acciones de navegación que una pantalla puede pedir. */
+
 /**
  * Encapsula todos los posibles eventos u órdenes de navegación de la aplicación.
  * Permite que el ViewModel comunique intenciones de navegación a la vista (MainActivity)

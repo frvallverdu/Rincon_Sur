@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.viewmodel
 
+/* Comentario general: Esta clase controla la solicitud de ubicación y entrega el resultado a la pantalla. */
+
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope

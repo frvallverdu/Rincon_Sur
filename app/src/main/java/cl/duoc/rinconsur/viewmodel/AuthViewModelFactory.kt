@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.viewmodel
 
+/* Comentario general: Esta fábrica entrega al sistema Android el AuthViewModel con el repositorio que necesita. */
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import cl.duoc.rinconsur.data.repository.UserRepository

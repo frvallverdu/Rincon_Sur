@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.ui.screens
 
+/* Comentario general: Esta pantalla permite clasificar y enviar al servidor un nuevo ingreso por una puerta. */
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -32,7 +34,7 @@ fun FormularioEntradaScreen(
     val rangosEdad = listOf("18 - 30 años", "31 - 40 años", "41 - 60 años", "Más de 60 años")
     var edadSeleccionada by remember { mutableStateOf(rangosEdad[0]) }
 
-    var mensajeConfirmacion by remember { mutableStateOf("") }
+    val mensajeRegistro by viewModel.mensajeRegistro.collectAsState()
 
     Scaffold(
         topBar = {
@@ -127,7 +129,6 @@ fun FormularioEntradaScreen(
             // --- BOTÓN REGISTRAR ---
             Button(
                 onClick = {
-                    // Guardamos en el diccionario del ViewModel
                     viewModel.registrarIngreso(
                         numeroPuerta = numeroEntrada,
                         tipoFlujo = flujoSeleccionado,
@@ -135,17 +136,16 @@ fun FormularioEntradaScreen(
                         cantidadAcompanantes = cantidadAcompanantes
                     )
 
-                    mensajeConfirmacion = "¡Registrado en Puerta $numeroEntrada con éxito!"
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Registrar Ingreso / Tránsito")
             }
 
-            if (mensajeConfirmacion.isNotEmpty()) {
+            if (!mensajeRegistro.isNullOrBlank()) {
                 Text(
-                    text = mensajeConfirmacion,
-                    color = MaterialTheme.colorScheme.primary,
+                    text = mensajeRegistro.orEmpty(),
+                    color = if (mensajeRegistro?.startsWith("No se pudo") == true) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.bodyLarge
                 )
             }

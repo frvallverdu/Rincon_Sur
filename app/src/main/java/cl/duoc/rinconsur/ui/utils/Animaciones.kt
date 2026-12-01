@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.ui.utils
 
+/* Comentario general: Aquí se definen animaciones reutilizables para dar movimiento a algunos elementos de la interfaz. */
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.core.tween

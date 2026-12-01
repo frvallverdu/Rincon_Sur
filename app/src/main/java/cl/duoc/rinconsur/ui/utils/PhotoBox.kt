@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.ui.utils
 
+/* Comentario general: Este componente muestra una foto o un espacio vacío cuando todavía no hay una imagen. */
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
