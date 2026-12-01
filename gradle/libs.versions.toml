@@ -18,6 +18,10 @@ camerax = "1.6.2"
 coil = "2.7.0"
 material3 = "1.4.0"
 
+# Retrofit y OkHttp (API REST / Monolito MySQL)
+retrofit = "2.11.0"
+okhttp = "4.12.0"
+
 [libraries]
 
 # Compose: BOM para alinear versiones de las dependencias Compose.
@@ -60,6 +64,11 @@ cameraxCamera2 = { module = "androidx.camera:camera-camera2", version.ref = "cam
 cameraxLifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
 cameraxView = { module = "androidx.camera:camera-view", version.ref = "camerax" }
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+
+# Retrofit y OkHttp (API REST / Monolito MySQL)
+retrofitCore = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
+retrofitConverterGson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" }
+okhttpLoggingInterceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
 
 # Lifecycle y ViewModel.
 

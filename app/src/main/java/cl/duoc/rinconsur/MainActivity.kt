@@ -26,7 +26,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import cl.duoc.rinconsur.data.local.database.AppDatabase
 import cl.duoc.rinconsur.data.local.storage.UserSessionPrefs
 import cl.duoc.rinconsur.data.repository.UserRepository
 import cl.duoc.rinconsur.navigation.Screen
@@ -48,10 +47,8 @@ class MainActivity : ComponentActivity() {
     private val ingresoViewModel: IngresoViewModel by viewModels()
 
     private val authViewModel: AuthViewModel by viewModels {
-        val database = AppDatabase.getDatabase(applicationContext)
         val userPreferences = UserSessionPrefs(applicationContext)
         val repository = UserRepository(
-            usuarioDao = database.usuarioDao(),
             userPreferences = userPreferences
         )
         AuthViewModelFactory(repository)

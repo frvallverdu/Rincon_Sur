@@ -2,69 +2,64 @@ package cl.duoc.rinconsur.data.repository
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
-import cl.duoc.rinconsur.data.local.ingreso.IngresoDao
-import cl.duoc.rinconsur.data.local.ingreso.IngresoEntity
+import cl.duoc.rinconsur.data.remote.RetrofitClient
+import cl.duoc.rinconsur.data.remote.api.IngresoApiService
+import cl.duoc.rinconsur.data.remote.dto.IngresoDto
 import cl.duoc.rinconsur.model.IngresoRegistro
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
 
 class IngresoRepository(
-    private val ingresoDao: IngresoDao // DAO de Room
+    private val ingresoApiService: IngresoApiService = RetrofitClient.ingresoApiService
 ) {
-
-    // Diccionario en memoria para respuestas rápidas en la UI
     val registrosPorPuerta = mutableStateMapOf<Int, MutableMap<String, MutableList<IngresoRegistro>>>()
 
-    suspend fun cargarDatosDesdeBD() {
-        ingresoDao.obtenerTodosLosIngresos().collect { listaEntities ->
-            // 1. 'listaEntities' es la lista de filas de la tabla SQLite que nos envía Room.
-
-            // 2. Limpiamos la pantalla previa para no duplicar información
-            registrosPorPuerta.clear()
-
-            // 3. Tomamos cada elemento de esa lista entregada por Room
-            for ((_, numeroEntrada, tipoFlujo, rangoEdad, cantidadAcompanantes, fechaHora) in listaEntities) {
-
-                // 4. Convertimos el dato de la BD al objeto de nuestra app
-                val registro = IngresoRegistro(
-                    numeroEntrada = numeroEntrada,
-                    tipoFlujo = tipoFlujo,
-                    rangoEdad = rangoEdad,
-                    cantidadAcompanantes = cantidadAcompanantes,
-                    fechaHora = fechaHora
-                )
-
-                // 5. Lo metemos a nuestro mapa para que la pantalla de Resultados se dibuje
-                val mapaPuerta = registrosPorPuerta.getOrPut(numeroEntrada) {
-                    mutableMapOf(
-                        "Cliente" to mutableStateListOf(),
-                        "Transeúnte" to mutableStateListOf()
-                    )
-                }
-                mapaPuerta[tipoFlujo]?.add(registro)
-            }
+    suspend fun cargarIngresos() {
+        val response = try {
+            ingresoApiService.obtenerIngresos()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            throw IOException("No fue posible conectar con el servidor", error)
         }
+        if (!response.isSuccessful) throw IOException("Error al cargar ingresos (HTTP ${response.code()})")
+        registrosPorPuerta.clear()
+        response.body().orEmpty().map(IngresoDto::toRegistro).forEach(::agregarRegistro)
     }
+
     suspend fun registrarIngreso(
         numeroPuerta: Int,
         tipoFlujo: String,
         rangoEdad: String,
         cantidadAcompanantes: Int
     ) {
-        val nuevoRegistro = IngresoRegistro(
-            numeroEntrada = numeroPuerta,
-            tipoFlujo = tipoFlujo,
-            rangoEdad = rangoEdad,
-            cantidadAcompanantes = cantidadAcompanantes
+        val registro = IngresoRegistro(numeroPuerta, tipoFlujo, rangoEdad, cantidadAcompanantes)
+        val dto = IngresoDto(
+            numeroEntrada = registro.numeroEntrada,
+            tipoFlujo = registro.tipoFlujo,
+            rangoEdad = registro.rangoEdad,
+            cantidadAcompanantes = registro.cantidadAcompanantes,
+            fechaHora = registro.fechaHora
         )
+        val response = try {
+            ingresoApiService.registrarIngreso(dto)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            throw IOException("No fue posible conectar con el servidor", error)
+        }
+        if (!response.isSuccessful) throw IOException("El servidor rechazó el ingreso (HTTP ${response.code()})")
+        agregarRegistro((response.body() ?: dto).toRegistro())
+    }
 
-        // Guardar directamente en la Base de Datos SQLite usando Room
-        ingresoDao.insertarIngreso(
-            IngresoEntity(
-                numeroEntrada = numeroPuerta,
-                tipoFlujo = tipoFlujo,
-                rangoEdad = rangoEdad,
-                cantidadAcompanantes = cantidadAcompanantes,
-                fechaHora = nuevoRegistro.fechaHora
-            )
-        )
+    private fun IngresoDto.toRegistro() = IngresoRegistro(
+        numeroEntrada, tipoFlujo, rangoEdad, cantidadAcompanantes, fechaHora
+    )
+
+    private fun agregarRegistro(registro: IngresoRegistro) {
+        val porTipo = registrosPorPuerta.getOrPut(registro.numeroEntrada) {
+            mutableMapOf("Cliente" to mutableStateListOf(), "Transeúnte" to mutableStateListOf())
+        }
+        porTipo[registro.tipoFlujo]?.add(registro)
     }
 }

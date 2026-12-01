@@ -1,8 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    id("com.google.devtools.ksp")
-    id("androidx.room")
 }
 
 android {
@@ -76,11 +74,6 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
-    // Room (SQLite)
-    implementation("androidx.room:room-runtime:2.7.2")
-    implementation("androidx.room:room-ktx:2.7.2")
-    ksp("androidx.room:room-compiler:2.7.2")
-
     // DataStore (Sesión activa de usuario)
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
@@ -95,7 +88,8 @@ dependencies {
     implementation(libs.cameraxView)
     implementation(libs.coil.compose)
 
-}
-room{
-    schemaDirectory("$projectDir/schemas")
+    // Retrofit (API REST / Monolito MySQL)
+    implementation(libs.retrofitCore)
+    implementation(libs.retrofitConverterGson)
+    implementation(libs.okhttpLoggingInterceptor)
 }

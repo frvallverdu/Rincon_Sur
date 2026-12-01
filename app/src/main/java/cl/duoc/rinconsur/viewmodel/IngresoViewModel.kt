@@ -3,20 +3,29 @@ package cl.duoc.rinconsur.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import cl.duoc.rinconsur.data.local.database.AppDatabase
 import cl.duoc.rinconsur.data.repository.IngresoRepository
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CancellationException
 
 /**
  * IngresoViewModel administra el estado del flujo e historial de ingresos por puerta.
  */
 class IngresoViewModel(application: Application) : AndroidViewModel(application) {
-    private val db = AppDatabase.getDatabase(application)
-    private val repository = IngresoRepository(db.ingresoDao())
+    private val repository = IngresoRepository()
+    private val _mensajeRegistro = MutableStateFlow<String?>(null)
+    val mensajeRegistro = _mensajeRegistro.asStateFlow()
 
     init {
         viewModelScope.launch {
-            repository.cargarDatosDesdeBD()
+            try {
+                repository.cargarIngresos()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                _mensajeRegistro.value = "No se pudieron cargar los ingresos desde el servidor."
+            }
         }
     }
 
@@ -33,12 +42,20 @@ class IngresoViewModel(application: Application) : AndroidViewModel(application)
         cantidadAcompanantes: Int = 0
     ) {
         viewModelScope.launch {
-            repository.registrarIngreso(
-                numeroPuerta = numeroPuerta,
-                tipoFlujo = tipoFlujo,
-                rangoEdad = rangoEdad,
-                cantidadAcompanantes = cantidadAcompanantes
-            )
+            _mensajeRegistro.value = null
+            try {
+                repository.registrarIngreso(
+                    numeroPuerta = numeroPuerta,
+                    tipoFlujo = tipoFlujo,
+                    rangoEdad = rangoEdad,
+                    cantidadAcompanantes = cantidadAcompanantes
+                )
+                _mensajeRegistro.value = "Ingreso guardado en el servidor"
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                _mensajeRegistro.value = "No se pudo guardar en el servidor. Revisa la conexión e inténtalo otra vez."
+            }
         }
     }
 }
