@@ -26,7 +26,9 @@ class IngresoRepository(
         }
         if (!response.isSuccessful) throw IOException("Error al cargar ingresos (HTTP ${response.code()})")
         registrosPorPuerta.clear()
-        response.body().orEmpty().map(IngresoDto::toRegistro).forEach(::agregarRegistro)
+        response.body().orEmpty().map { ingreso ->
+            ingreso.toRegistro()
+        }.forEach(::agregarRegistro)
     }
 
     suspend fun registrarIngreso(
