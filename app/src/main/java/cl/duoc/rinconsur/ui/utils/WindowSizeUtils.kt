@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.ui.utils
 
+/* Comentario general: Estas funciones ayudan a elegir el diseño según el tamaño de la ventana. */
+
 import android.app.Activity
 import android.content.ContextWrapper
 import androidx.activity.compose.LocalActivity

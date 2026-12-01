@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.ui.screens
 
+/* Comentario general: Esta pantalla permite clasificar y enviar al servidor un nuevo ingreso por una puerta. */
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack

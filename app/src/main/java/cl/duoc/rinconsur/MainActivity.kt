@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur
 
+/* Comentario general: Aquí se conectan las pantallas principales y se prepara la navegación de la aplicación. */
+
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity

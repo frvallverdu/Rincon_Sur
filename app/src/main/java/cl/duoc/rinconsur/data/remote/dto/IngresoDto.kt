@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.data.remote.dto
 
+/* Comentario general: Este modelo representa los datos de un ingreso que se envían o reciben desde el servidor. */
+
 data class IngresoDto(
     val id: Long? = null,
     val numeroEntrada: Int,

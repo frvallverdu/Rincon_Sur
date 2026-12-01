@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.ui.screens
 
+/* Comentario general: Esta pantalla permite escribir el correo y la contraseña para entrar a la aplicación. */
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

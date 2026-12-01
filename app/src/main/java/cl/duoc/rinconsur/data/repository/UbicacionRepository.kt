@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.data.repository
 
+/* Comentario general: Este repositorio pide al teléfono su ubicación actual y devuelve el resultado. */
+
 import android.content.Context
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationServices

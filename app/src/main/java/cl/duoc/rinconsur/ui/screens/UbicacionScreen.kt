@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.ui.screens
 
+/* Comentario general: Esta pantalla explica y muestra el resultado de la comprobación de ubicación. */
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth

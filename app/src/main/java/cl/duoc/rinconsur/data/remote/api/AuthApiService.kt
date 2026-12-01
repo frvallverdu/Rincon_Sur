@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.data.remote.api
 
+/* Comentario general: Estas rutas describen las llamadas al servidor para registrar, iniciar sesión y actualizar el perfil. */
+
 import cl.duoc.rinconsur.data.remote.dto.AuthResponseDto
 import cl.duoc.rinconsur.data.remote.dto.ActualizarPerfilRequestDto
 import cl.duoc.rinconsur.data.remote.dto.LoginRequestDto

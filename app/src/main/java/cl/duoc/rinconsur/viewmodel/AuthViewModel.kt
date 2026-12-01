@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.viewmodel
 
+/* Comentario general: Esta clase guarda el estado de los formularios de cuenta y llama al repositorio para iniciar sesión, registrarse y editar el perfil. */
+
 import androidx.lifecycle.ViewModel
 import cl.duoc.rinconsur.data.repository.UserRepository
 import kotlinx.coroutines.flow.Flow

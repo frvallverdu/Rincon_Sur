@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.data.remote.api
 
+/* Comentario general: Estas rutas describen las llamadas al servidor para consultar y registrar ingresos. */
+
 import cl.duoc.rinconsur.data.remote.dto.IngresoDto
 import retrofit2.Response
 import retrofit2.http.Body

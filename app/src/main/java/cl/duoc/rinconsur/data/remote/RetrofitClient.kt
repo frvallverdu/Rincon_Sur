@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.data.remote
 
+/* Comentario general: Aquí se configura Retrofit, que es el cliente usado para comunicarse con el servidor. */
+
 import cl.duoc.rinconsur.data.remote.api.AuthApiService
 import cl.duoc.rinconsur.data.remote.api.IngresoApiService
 import okhttp3.OkHttpClient

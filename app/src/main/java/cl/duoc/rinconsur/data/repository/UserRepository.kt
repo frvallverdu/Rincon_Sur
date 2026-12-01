@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.data.repository
 
+/* Comentario general: Este repositorio envía las acciones de cuenta al monolito y conserva en DataStore solo los datos mínimos de la sesión. */
+
 import cl.duoc.rinconsur.data.local.storage.UserSessionPrefs
 import cl.duoc.rinconsur.data.remote.RetrofitClient
 import cl.duoc.rinconsur.data.remote.api.AuthApiService

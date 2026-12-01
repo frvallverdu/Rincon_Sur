@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.data.local.storage
 
+/* Comentario general: Este archivo guarda y lee en DataStore el estado de sesión y los datos básicos que necesita la interfaz. */
+
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences

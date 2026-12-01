@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.viewmodel
 
+/* Comentario general: Esta clase pide al repositorio los ingresos del servidor y comunica a la pantalla si se guardaron correctamente. */
+
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope

@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.data.repository
 
+/* Comentario general: Este repositorio consulta y registra los ingresos usando la API del monolito. */
+
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import cl.duoc.rinconsur.data.remote.RetrofitClient
