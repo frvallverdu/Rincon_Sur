@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.domain.validation
 
+/* Comentario general: Estas funciones revisan que los datos escritos en los formularios tengan un formato válido. */
+
 import android.util.Patterns
 
 object Validators {

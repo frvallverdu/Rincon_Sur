@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.ui.screens
 
+/* Comentario general: Esta pantalla permite cambiar los datos personales del perfil. */
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

@@ -29,9 +29,8 @@ El proyecto se encuentra en etapa inicial de desarrollo (MVP en progreso).
 ### Próximos Pasos
 1. Finalizar la navegación entre pantallas (UI/UX).
 2. Implementar la arquitectura MVVM (ViewModels y Estados).
-3. Configurar la base de datos local con Room / SQLite.
-4. Desarrollar el backend en Spring Boot con microservicios y API REST.
-5. Conectar la aplicación móvil con la API REST utilizando Retrofit.
+3. Desarrollar el backend monolítico con API REST y base de datos central.
+4. Conectar la aplicación móvil con el monolito utilizando Retrofit.
 
 ---
 
@@ -42,11 +41,11 @@ El proyecto se encuentra en etapa inicial de desarrollo (MVP en progreso).
 * IDE: Android Studio
 * Interfaz de Usuario: Jetpack Compose y Material Design 3
 * Arquitectura: MVVM (Model-View-ViewModel)
-* Persistencia Local: Room / SQLite
+* Sesión local: DataStore (solo estado y datos mínimos de sesión)
 * Conexión HTTP: Retrofit
 
 ### Backend & Integración
-* Framework: Java Spring Boot (Microservicios y API REST)
+* Framework: Java Spring Boot (Monolito y API REST)
 * Pruebas: Pruebas unitarias
 * Datos: Datos ficticios / sintéticos (sin credenciales ni información confidencial)
 

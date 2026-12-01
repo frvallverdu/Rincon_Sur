@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.data.local.storage
 
+/* Comentario general: Este archivo guarda y lee en DataStore el estado de sesión y los datos básicos que necesita la interfaz. */
+
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -29,6 +31,7 @@ class UserSessionPrefs(context: Context) {
         val IS_LOGGED_IN = booleanPreferencesKey("is_logged_in")
         val USER_EMAIL = stringPreferencesKey("user_email")
         val USER_NAME = stringPreferencesKey("user_name")
+        val USER_PHOTO = stringPreferencesKey("user_photo")
 
     }
     /*
@@ -46,16 +49,22 @@ class UserSessionPrefs(context: Context) {
         preferences[USER_EMAIL].orEmpty()
     }
 
+    val fotoPerfilUri: Flow<String?> = appContext.dataStore.data.map { preferences ->
+        preferences[USER_PHOTO]
+    }
+
     /*
         esta funcion se encarga de guardar la sesion una vez
         el usuario se registra correctamente
         usando suspend fun
      */
-    suspend fun guardarSesion(email: String, nombre: String){
+    suspend fun guardarSesion(email: String, nombre: String, fotoPerfilUri: String? = null){
         appContext.dataStore.edit { preferences ->
             preferences[IS_LOGGED_IN] = true
             preferences[USER_EMAIL] = email
             preferences[USER_NAME] = nombre
+            if (fotoPerfilUri == null) preferences.remove(USER_PHOTO)
+            else preferences[USER_PHOTO] = fotoPerfilUri
         }
     }
 
@@ -67,6 +76,7 @@ class UserSessionPrefs(context: Context) {
             preferences[IS_LOGGED_IN] = false
             preferences[USER_EMAIL] = ""
             preferences[USER_NAME] = ""
+            preferences.remove(USER_PHOTO)
         }
     }
 }

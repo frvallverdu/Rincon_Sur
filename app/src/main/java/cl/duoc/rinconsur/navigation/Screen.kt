@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.navigation
 
+/* Comentario general: Aquí se guardan los nombres y direcciones de las pantallas de navegación. */
+
 sealed class Screen(val route: String) {
     data object Login : Screen("login")
 

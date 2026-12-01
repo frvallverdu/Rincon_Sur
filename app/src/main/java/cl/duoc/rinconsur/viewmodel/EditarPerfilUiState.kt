@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.viewmodel
 
+/* Comentario general: Este modelo guarda los campos y mensajes del formulario para editar el perfil. */
+
 
 data class EditarPerfilUiState(
     val nombre: String = "",

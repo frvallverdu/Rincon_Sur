@@ -1,108 +1,111 @@
 package cl.duoc.rinconsur.data.repository
+
+/* Comentario general: Este repositorio envía las acciones de cuenta al monolito y conserva en DataStore solo los datos mínimos de la sesión. */
+
 import cl.duoc.rinconsur.data.local.storage.UserSessionPrefs
-import cl.duoc.rinconsur.data.local.user.UsuarioDao
-import kotlinx.coroutines.flow.Flow
-import android.database.sqlite.SQLiteConstraintException
-import cl.duoc.rinconsur.data.local.user.Usuario
-import java.util.Locale
+import cl.duoc.rinconsur.data.remote.RetrofitClient
+import cl.duoc.rinconsur.data.remote.api.AuthApiService
+import cl.duoc.rinconsur.data.remote.dto.LoginRequestDto
+import cl.duoc.rinconsur.data.remote.dto.ActualizarPerfilRequestDto
+import cl.duoc.rinconsur.data.remote.dto.RegistroRequestDto
 import cl.duoc.rinconsur.model.PerfilUsuario
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.CancellationException
+import java.io.IOException
+import java.util.Locale
 
-
-
-/*
-    Creamos la clase repository que va a recibir un usuario en Dao
-    para asi poder trabajar con la base de datos
-    y el userPreferens sirve para verificar el guardado de la sesion
-    y el cierre de sesion
- */
-/*
-    Creamos un estado para verificar el resultado del registro
- */
-sealed interface ResultadoRegistro{
+sealed interface ResultadoRegistro {
     data object Exito : ResultadoRegistro
     data object CorreoExistente : ResultadoRegistro
 }
-sealed interface ResultadoLogin{
+
+sealed interface ResultadoLogin {
     data object Exito : ResultadoLogin
     data object CredencialesIncorrectas : ResultadoLogin
 }
 
-sealed interface ResultadoEdicionPerfil{
+sealed interface ResultadoEdicionPerfil {
     data object Exito : ResultadoEdicionPerfil
     data object CorreoExistente : ResultadoEdicionPerfil
-    data object  UsuarioNoEncontrado : ResultadoEdicionPerfil
+    data object UsuarioNoEncontrado : ResultadoEdicionPerfil
 }
+
+/**
+ * El monolito es la fuente de verdad. DataStore solo conserva la sesión y los datos
+ * mínimos del perfil para mantener la interfaz mientras está abierta.
+ */
 class UserRepository(
-    private val usuarioDao: UsuarioDao,
-    private val userPreferences: UserSessionPrefs
-){
+    private val userPreferences: UserSessionPrefs,
+    private val authApiService: AuthApiService = RetrofitClient.authApiService
+) {
     val isLoggedIn: Flow<Boolean> = userPreferences.isLoggedIn
     val nombreUsuario: Flow<String> = userPreferences.nombreUsuario
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val perfilUsuario: Flow<PerfilUsuario?> =
-        userPreferences.emailUsuario.flatMapLatest { email ->
-
-            if (email.isBlank()) {
-                flowOf<PerfilUsuario?>(null)
-            } else {
-                usuarioDao.observarUsuario(email).map { usuario ->
-                    usuario?.let {
-                        PerfilUsuario(
-                            nombre = it.nombre,
-                            email = it.email,
-                            fotoPerfilUri = it.fotoPerfilUri
-                        )
-                    }
-                }
-            }
-        }
+    val perfilUsuario: Flow<PerfilUsuario?> = combine(
+        userPreferences.nombreUsuario,
+        userPreferences.emailUsuario,
+        userPreferences.fotoPerfilUri
+    ) { nombre, email, foto ->
+        if (email.isBlank()) null else PerfilUsuario(nombre, email, foto)
+    }
 
     suspend fun registrarUsuario(
         nombre: String,
         email: String,
         contrasena: String,
         fotoPerfilUri: String? = null
-    ): ResultadoRegistro{
+    ): ResultadoRegistro {
         val emailNormalizado = email.trim().lowercase(Locale.ROOT)
-        if (usuarioDao.existeUsuario(emailNormalizado) != null){
-            return ResultadoRegistro.CorreoExistente
-        }
-        val nuevoUsuario = Usuario(
-            nombre = nombre.trim(),
-            email = emailNormalizado,
-            contrasena = contrasena,
-            fotoPerfilUri = fotoPerfilUri
-        )
-        try{
-            usuarioDao.registrarUsuario(nuevoUsuario)
-        }catch (error: SQLiteConstraintException){
-            if (usuarioDao.existeUsuario(emailNormalizado) != null){
-
-            return ResultadoRegistro.CorreoExistente
-        }
+        val response = try {
+            authApiService.registrar(
+                RegistroRequestDto(
+                    nombre = nombre.trim(),
+                    email = emailNormalizado,
+                    contrasena = contrasena,
+                    fotoPerfilUri = fotoPerfilUri
+                )
+            )
+        } catch (error: CancellationException) {
             throw error
+        } catch (error: Exception) {
+            throw IOException("No fue posible conectar con el servidor", error)
+        }
+        if (response.code() == 409) return ResultadoRegistro.CorreoExistente
+        val usuario = response.body()?.toPerfil(emailNormalizado, nombre.trim(), fotoPerfilUri)
+        if (!response.isSuccessful || usuario == null) {
+            throw IOException("El servidor rechazó el registro (HTTP ${response.code()})")
         }
         return ResultadoRegistro.Exito
     }
+
     suspend fun iniciarSesion(
         email: String,
         contrasena: String
-    ): ResultadoLogin{
+    ): ResultadoLogin {
         val emailNormalizado = email.trim().lowercase(Locale.ROOT)
-        val usuario = usuarioDao.login(
-            email = emailNormalizado,
-            contrasena = contrasena
-        ) ?: return ResultadoLogin.CredencialesIncorrectas
-        userPreferences.guardarSesion(
-            email = usuario.email,
-            nombre = usuario.nombre
-        )
+        val response = try {
+            authApiService.login(
+                LoginRequestDto(
+                    email = emailNormalizado,
+                    contrasena = contrasena
+                )
+            )
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            throw IOException("No fue posible conectar con el servidor", error)
+        }
+        if (response.code() == 401 || response.code() == 403) {
+            return ResultadoLogin.CredencialesIncorrectas
+        }
+        val usuario = response.body()?.toPerfil(emailNormalizado, "")
+        if (!response.isSuccessful || usuario == null) {
+            throw IOException("El servidor rechazó el inicio de sesión (HTTP ${response.code()})")
+        }
+        userPreferences.guardarSesion(email = usuario.email, nombre = usuario.nombre, fotoPerfilUri = usuario.fotoPerfilUri)
+
         return ResultadoLogin.Exito
     }
 
@@ -112,44 +115,44 @@ class UserRepository(
         fotoPerfilUri: String?
     ): ResultadoEdicionPerfil {
         val emailSesion = userPreferences.emailUsuario.first()
-
-        if (emailSesion.isBlank()) {
-            return ResultadoEdicionPerfil.UsuarioNoEncontrado
-        }
-        val usuarioActual = usuarioDao.existeUsuario(emailSesion) ?: return ResultadoEdicionPerfil.UsuarioNoEncontrado
-
+        if (emailSesion.isBlank()) return ResultadoEdicionPerfil.UsuarioNoEncontrado
         val emailNormalizado = email.trim().lowercase(Locale.ROOT)
-        val usuarioConEseCorreo = usuarioDao.existeUsuario(emailNormalizado)
-
-        if (usuarioConEseCorreo != null && usuarioConEseCorreo.id != usuarioActual.id) {
-            return ResultadoEdicionPerfil.CorreoExistente
-        }
-        val usuarioActualizado = usuarioActual.copy(
-            nombre = nombre.trim(),
-            email = emailNormalizado,
-            fotoPerfilUri = fotoPerfilUri
-        )
-        val filasActualizadas = try{
-            usuarioDao.actualizarUsuario(usuarioActualizado)
-        } catch (error: SQLiteConstraintException){
-            val otroUsuario = usuarioDao.existeUsuario(emailNormalizado)
-            if (otroUsuario != null && otroUsuario.id != usuarioActual.id) {
-                return ResultadoEdicionPerfil.CorreoExistente
-            }
+        val response = try {
+            authApiService.actualizarPerfil(
+                ActualizarPerfilRequestDto(
+                    nombre = nombre.trim(),
+                    email = emailNormalizado,
+                    fotoPerfilUri = fotoPerfilUri
+                )
+            )
+        } catch (error: CancellationException) {
             throw error
+        } catch (error: Exception) {
+            throw IOException("No fue posible conectar con el servidor", error)
         }
-        if (filasActualizadas != 1){
-            return ResultadoEdicionPerfil.UsuarioNoEncontrado
+        if (response.code() == 409) return ResultadoEdicionPerfil.CorreoExistente
+        if (response.code() == 404) return ResultadoEdicionPerfil.UsuarioNoEncontrado
+        val respuesta = response.body()
+        if (!response.isSuccessful || respuesta == null) {
+            throw IOException("El servidor rechazó la actualización (HTTP ${response.code()})")
         }
-        userPreferences.guardarSesion(
-            email = usuarioActualizado.email,
-            nombre = usuarioActualizado.nombre
-        )
+        val usuarioActualizado = respuesta.toPerfil(emailNormalizado, nombre.trim(), fotoPerfilUri)
+        userPreferences.guardarSesion(email = usuarioActualizado.email, nombre = usuarioActualizado.nombre, fotoPerfilUri = usuarioActualizado.fotoPerfilUri)
+
         return ResultadoEdicionPerfil.Exito
     }
 
-    suspend fun cerrarSesion(){
+    suspend fun cerrarSesion() {
         userPreferences.cerrarSesion()
     }
 
+    private fun cl.duoc.rinconsur.data.remote.dto.AuthResponseDto.toPerfil(
+        emailFallback: String,
+        nombreFallback: String,
+        fotoFallback: String? = null
+    ) = PerfilUsuario(
+        nombre = nombre.ifBlank { nombreFallback },
+        email = email.ifBlank { emailFallback },
+        fotoPerfilUri = fotoPerfilUri ?: fotoFallback
+    )
 }

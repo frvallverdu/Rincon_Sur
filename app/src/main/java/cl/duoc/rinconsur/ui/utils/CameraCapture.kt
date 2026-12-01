@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.ui.utils
 
+/* Comentario general: Este componente abre la cámara y devuelve la foto que se captura. */
+
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager

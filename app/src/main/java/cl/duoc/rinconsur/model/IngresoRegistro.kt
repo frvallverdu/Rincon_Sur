@@ -1,5 +1,7 @@
 package cl.duoc.rinconsur.model
 
+/* Comentario general: Este modelo representa un ingreso que se muestra en los resultados de la aplicación. */
+
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
