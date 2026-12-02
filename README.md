@@ -69,9 +69,14 @@ Las interfaces Retrofit que describen estas rutas están en data/remote/api: Aut
 
 1. En src/main/resources/application.properties, revisa la conexión a MySQL. La configuración actual usa localhost:3306, base rincon_sur_db, usuario root y contraseña vacía. Ajusta esos valores si tu MySQL tiene otra configuración.
 2. Abre PowerShell en la carpeta del backend.
-3. Define las variables de entorno. Reemplaza los textos entre < > por tus propios valores; JWT_SECRET debe ser una clave Base64 que al decodificarse tenga al menos 32 bytes.
+3. Genera JWT_SECRET de forma aleatoria y define las credenciales del administrador. Usa el generador una vez y guarda el valor Base64 fuera del repositorio. En nuevas sesiones de PowerShell, vuelve a asignar ese mismo valor a JWT_SECRET; una clave distinta invalida los tokens anteriores.
 
-       $env:JWT_SECRET = "<tu-clave-secreta-en-Base64>"
+       $bytes = New-Object byte[] 32
+       $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+       $rng.GetBytes($bytes)
+       $env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+       $rng.Dispose()
+
        $env:ADMIN_EMAIL = "admin@admin.cl"
        $env:ADMIN_PASSWORD = "<contraseña-del-admin>"
        .\mvnw.cmd spring-boot:run
@@ -104,21 +109,11 @@ También puedes instalar la versión debug desde PowerShell, en la carpeta del p
 4. Elige la variante release y completa el asistente.
 5. Android Studio mostrará dónde dejó el APK firmado, normalmente dentro de app/release/.
 
-## 6. Capturas del APK firmado y del archivo .jks
+## 6. Capturas del APK firmado y del archivo `.jks`
 
-Las capturas reales todavía deben agregarse. Guárdalas en docs/evidencias/ con estos nombres para que sea fácil encontrarlas:
+Las capturas del APK firmado y del archivo `.jks` se agregarán cuando estén disponibles. Por ahora, esta entrega no incluye imágenes de evidencia.
 
-- docs/evidencias/apk-firmado.png: pantalla o carpeta donde se vea el APK release generado.
-- docs/evidencias/archivo-jks.png: archivo .jks seleccionado o creado en el asistente de firma.
-
-No agregues el archivo .jks real al repositorio: contiene la clave privada usada para firmar la aplicación. En las capturas, oculta contraseñas, alias u otros datos secretos. La aplicación incluye actualmente app/debug/app-debug.apk, que es una versión de desarrollo y no reemplaza la evidencia de un APK release firmado.
-
-Cuando estén las capturas, se pueden mostrar aquí con estas líneas:
-
-       ![APK release firmado](docs/evidencias/apk-firmado.png)
-
-       ![Archivo JKS](docs/evidencias/archivo-jks.png)
-
+No agregues el archivo `.jks` real al repositorio, ya que contiene la clave privada usada para firmar la aplicación.
 ## Tecnologías
 
 - **Android:** Kotlin, Jetpack Compose, Material Design 3, ViewModel y corrutinas.
