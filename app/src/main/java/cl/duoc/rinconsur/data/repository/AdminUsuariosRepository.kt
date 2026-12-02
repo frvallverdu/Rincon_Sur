@@ -1,4 +1,5 @@
 package cl.duoc.rinconsur.data.repository
+// Este repositorio realiza las llamadas de administración de usuarios y convierte las respuestas con error del servidor en excepciones que puede manejar el ViewModel.
 
 import cl.duoc.rinconsur.data.remote.RetrofitClient
 import cl.duoc.rinconsur.data.remote.api.AdminApiService

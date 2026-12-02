@@ -1,4 +1,5 @@
 package cl.duoc.rinconsur.data.sync
+// Este Worker envía al servidor los cambios de ingresos pendientes cuando Android informa que hay conexión. Si el servidor falla temporalmente, puede volver a intentarlo.
 
 import android.content.Context
 import androidx.work.BackoffPolicy
@@ -28,11 +29,13 @@ class IngresoSyncWorker(
         val dao = Database.obtenerInstancia(applicationContext).ingresoDao()
         val repository = IngresoRepository(dao)
 
+        // WorkManager ejecuta este proceso cuando se cumplen las restricciones, incluida la conexión a internet.
         return try {
             repository.sincronizarIngresos(RetrofitClient.ingresoApiService)
             Result.success()
         } catch (error: CancellationException) {
             throw error
+        // Errores temporales del servidor se reintentan; los demás se informan como fallidos.
         } catch (error: HttpException) {
             if (error.code() == 408 || error.code() == 429 || error.code() >= 500) {
                 Result.retry()

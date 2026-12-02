@@ -1,4 +1,5 @@
 package cl.duoc.rinconsur.ui.screens
+// Esta pantalla permite escoger una puerta y corregir o eliminar un ingreso que ya fue registrado.
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

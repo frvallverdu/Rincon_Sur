@@ -1,4 +1,5 @@
 package cl.duoc.rinconsur.data.local.database.entity
+// Esta entidad describe la tabla local de ingresos y guarda tanto los datos del registro como su estado de sincronización.
 
 import androidx.room.Entity
 import androidx.room.ColumnInfo
