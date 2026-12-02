@@ -5,8 +5,10 @@ package cl.duoc.rinconsur.ui.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -19,10 +21,18 @@ import cl.duoc.rinconsur.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreenMediana(
+fun EntradasScreenMediana(
     nombreUsuario: String = "",
-    onNavegarAEntrada: (Int) -> Unit = {}
+    onNavegarAEntrada: (Int) -> Unit = {},
+    esAdministrador: Boolean = false,
+    onNavegarAAdministracion: () -> Unit = {},
+    onNavegarAResultados: () -> Unit = {},
+    onNavegarAEditarIngresos: () -> Unit = {},
+    onNavegarAPerfil: () -> Unit = {},
+    onCerrarSesion: () -> Unit = {}
 ) {
+    var menuExpanded by remember { mutableStateOf(false) }
+
     Box(modifier = Modifier.fillMaxSize()) {
 
         // Imagen de fondo
@@ -41,7 +51,54 @@ fun HomeScreenMediana(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         titleContentColor = MaterialTheme.colorScheme.primary
                     ),
-                    title = { Text("Tienda Departamental Rincon Sur") }
+                    title = { Text("Tienda Departamental Rincon Sur") },
+                    actions = {
+                        IconButton(onClick = { menuExpanded = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "Menú")
+                        }
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Editar ingresos") },
+                                onClick = {
+                                    menuExpanded = false
+                                    onNavegarAEditarIngresos()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Ver resultados") },
+                                onClick = {
+                                    menuExpanded = false
+                                    onNavegarAResultados()
+                                }
+                            )
+                            if (esAdministrador) {
+                                DropdownMenuItem(
+                                    text = { Text("Administrar usuarios") },
+                                    onClick = {
+                                        menuExpanded = false
+                                        onNavegarAAdministracion()
+                                    }
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text("Ver mi perfil") },
+                                onClick = {
+                                    menuExpanded = false
+                                    onNavegarAPerfil()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Cerrar sesión") },
+                                onClick = {
+                                    menuExpanded = false
+                                    onCerrarSesion()
+                                }
+                            )
+                        }
+                    }
                 )
             }
         ) { innerPadding ->

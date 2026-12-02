@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import cl.duoc.rinconsur.data.local.storage.UserSessionPrefs
@@ -34,13 +35,16 @@ import cl.duoc.rinconsur.data.sync.IngresoSyncScheduler
 import cl.duoc.rinconsur.data.repository.UserRepository
 import cl.duoc.rinconsur.navigation.Screen
 import cl.duoc.rinconsur.ui.screens.EditarPerfilScreen
+import cl.duoc.rinconsur.ui.screens.EditarIngresosScreen
+import cl.duoc.rinconsur.ui.screens.AdminUsuariosScreen
 import cl.duoc.rinconsur.ui.screens.FormularioEntradaScreen
-import cl.duoc.rinconsur.ui.screens.HomeScreen
+import cl.duoc.rinconsur.ui.screens.EntradasScreen
 import cl.duoc.rinconsur.ui.screens.LoginScreen
 import cl.duoc.rinconsur.ui.screens.PerfilScreen
 import cl.duoc.rinconsur.ui.screens.RegistroScreen
 import cl.duoc.rinconsur.ui.screens.ResultadosScreen
 import cl.duoc.rinconsur.ui.screens.UbicacionRoute
+import cl.duoc.rinconsur.ui.theme.ColoresRinconSur
 import cl.duoc.rinconsur.viewmodel.AuthViewModel
 import cl.duoc.rinconsur.viewmodel.AuthViewModelFactory
 import cl.duoc.rinconsur.viewmodel.EstadoSesion
@@ -63,11 +67,13 @@ class MainActivity : ComponentActivity() {
         RetrofitClient.inicializar(applicationContext)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
+            MaterialTheme(colorScheme = ColoresRinconSur) {
                 val navController = rememberNavController()
+                val backStackEntry by navController.currentBackStackEntryAsState()
                 val authState by authViewModel.uiState.collectAsStateWithLifecycle()
                 val estadoSesion by authViewModel.estadoSesion.collectAsStateWithLifecycle()
                 val nombreUsuario by authViewModel.nombreUsuario.collectAsStateWithLifecycle(initialValue = "")
+                val rolUsuario by authViewModel.rolUsuario.collectAsStateWithLifecycle(initialValue = null)
                 val context = LocalContext.current
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -151,8 +157,14 @@ class MainActivity : ComponentActivity() {
                                 }
                                 // Ruta de inicio
                                 composable(Screen.Inicio.route) {
-                                    HomeScreen(
+                                    EntradasScreen(
                                         nombreUsuario = nombreUsuario,
+                                        esAdministrador = rolUsuario == "ADMIN",
+                                        onNavegarAAdministracion = {
+                                            navController.navigate(Screen.AdministrarUsuarios.route) {
+                                                launchSingleTop = true
+                                            }
+                                        },
                                         onNavegarAEntrada = { numeroEntrada ->
                                             navController.navigate(Screen.VerificarEntrada(numeroEntrada).buildRoute()) {
                                                 launchSingleTop = true
@@ -160,6 +172,11 @@ class MainActivity : ComponentActivity() {
                                         },
                                         onNavegarAResultados = {
                                             navController.navigate(Screen.Resultados.route) {
+                                                launchSingleTop = true
+                                            }
+                                        },
+                                        onNavegarAEditarIngresos = {
+                                            navController.navigate(Screen.EditarIngresos.route) {
                                                 launchSingleTop = true
                                             }
                                         },
@@ -177,6 +194,13 @@ class MainActivity : ComponentActivity() {
                                     ResultadosScreen(
                                         viewModel = ingresoViewModel,
                                         onVolver = { navController.navigateUp() }
+                                    )
+                                }
+
+                                composable(Screen.EditarIngresos.route) {
+                                    EditarIngresosScreen(
+                                        viewModel = ingresoViewModel,
+                                        onVolver = { navController.popBackStack() }
                                     )
                                 }
 
@@ -215,6 +239,17 @@ class MainActivity : ComponentActivity() {
                                         onGuardar = authViewModel::guardarPerfil,
                                         onCancelar = { navController.popBackStack() }
                                     )
+                                }
+                                composable(Screen.AdministrarUsuarios.route) {
+                                    if (rolUsuario == "ADMIN") {
+                                        AdminUsuariosScreen(
+                                            onVolver = { navController.popBackStack() }
+                                        )
+                                    } else {
+                                        LaunchedEffect(rolUsuario) {
+                                            navController.popBackStack()
+                                        }
+                                    }
                                 }
                                 composable(
                                     route = Screen.VerificarEntrada.ROUTE,
@@ -260,10 +295,17 @@ class MainActivity : ComponentActivity() {
                                 if (estadoSesion == EstadoSesion.ConSesion) {
                                     IngresoSyncScheduler.programar(context)
                                 }
-                                val rutaActual = navController.currentDestination?.route
+                            }
+                            LaunchedEffect(
+                                estadoSesion,
+                                backStackEntry
+                            ) {
+                                val rutaActual = backStackEntry?.destination?.route
                                 val estaEnAutenticacion =
                                     rutaActual == Screen.Login.route || rutaActual == Screen.Registro.route
-                                if (estadoSesion == EstadoSesion.ConSesion && estaEnAutenticacion) {
+                                if (
+                                    estadoSesion == EstadoSesion.ConSesion && estaEnAutenticacion
+                                ) {
                                     navController.navigate(Screen.Inicio.route) {
                                         popUpTo(navController.graph.id) {
                                             inclusive = true

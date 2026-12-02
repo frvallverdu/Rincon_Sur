@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import cl.duoc.rinconsur.data.local.database.IngresoDao
 import cl.duoc.rinconsur.data.local.database.entity.IngresoEntity
 import cl.duoc.rinconsur.data.remote.api.IngresoApiService
+import cl.duoc.rinconsur.data.remote.dto.ActualizarIngresoRequestDto
 import cl.duoc.rinconsur.data.remote.dto.IngresoDto
 import cl.duoc.rinconsur.model.IngresoRegistro
 import java.text.SimpleDateFormat
@@ -18,6 +19,8 @@ import retrofit2.HttpException
 class IngresoRepository(
     private val ingresoDao: IngresoDao
 ) {
+    val ingresos = ingresoDao.listarIngresos()
+
     val registrosPorPuerta =
         mutableStateMapOf<Int, MutableMap<String, MutableList<IngresoRegistro>>>()
 
@@ -51,21 +54,84 @@ class IngresoRepository(
         ingresoDao.insertar(ingreso)
     }
 
+    suspend fun actualizarIngreso(
+        idLocal: String,
+        numeroEntrada: Int,
+        tipoFlujo: String,
+        rangoEdad: String,
+        cantidadAcompanantes: Int
+    ) {
+        val ingreso = ingresoDao.obtenerPorIdLocal(idLocal)
+            ?: throw IOException("No se encontró el ingreso que quieres editar")
+
+        if (ingreso.eliminadoPendiente) {
+            throw IOException("El ingreso ya está pendiente de eliminación")
+        }
+
+        ingresoDao.actualizarLocal(
+            idLocal = idLocal,
+            numeroEntrada = numeroEntrada,
+            tipoFlujo = tipoFlujo,
+            rangoEdad = rangoEdad,
+            cantidadAcompanantes = cantidadAcompanantes
+        )
+    }
+
+    suspend fun eliminarIngreso(idLocal: String) {
+        val ingreso = ingresoDao.obtenerPorIdLocal(idLocal) ?: return
+        if (!ingreso.eliminadoPendiente) ingresoDao.marcarEliminadoPendiente(idLocal)
+    }
+
     suspend fun sincronizarIngresos(apiService: IngresoApiService) {
         for (ingreso in ingresoDao.obtenerPendientes()) {
-            val response = apiService.registrarIngreso(ingreso.toDto())
+            when {
+                ingreso.eliminadoPendiente -> {
+                    val idServidor = ingreso.idServidor
+                    if (idServidor == null) {
+                        ingresoDao.eliminarPorIdLocal(ingreso.idLocal)
+                    } else {
+                        val response = apiService.eliminarIngreso(idServidor)
+                        if (!response.isSuccessful && response.code() != 404) {
+                            throw HttpException(response)
+                        }
+                        ingresoDao.eliminarPorIdLocal(ingreso.idLocal)
+                    }
+                }
 
-            if (!response.isSuccessful) {
-                throw HttpException(response)
+                ingreso.idServidor == null -> {
+                    val response = apiService.registrarIngreso(ingreso.toDto())
+                    if (!response.isSuccessful) throw HttpException(response)
+                    val idServidor = response.body()?.id
+                        ?: throw IOException("El servidor no devolvió el ID del ingreso")
+                    ingresoDao.marcarSincronizado(
+                        idLocal = ingreso.idLocal,
+                        idServidor = idServidor,
+                        numeroEntrada = ingreso.numeroEntrada,
+                        tipoFlujo = ingreso.tipoFlujo,
+                        rangoEdad = ingreso.rangoEdad,
+                        cantidadAcompanantes = ingreso.cantidadAcompanantes,
+                        fechaHoraIso = ingreso.fechaHoraIso
+                    )
+                }
+
+                else -> {
+                    val idServidor = ingreso.idServidor
+                    val response = apiService.actualizarIngreso(
+                        idServidor,
+                        ingreso.toActualizarDto()
+                    )
+                    if (!response.isSuccessful) throw HttpException(response)
+                    ingresoDao.marcarSincronizado(
+                        idLocal = ingreso.idLocal,
+                        idServidor = idServidor,
+                        numeroEntrada = ingreso.numeroEntrada,
+                        tipoFlujo = ingreso.tipoFlujo,
+                        rangoEdad = ingreso.rangoEdad,
+                        cantidadAcompanantes = ingreso.cantidadAcompanantes,
+                        fechaHoraIso = ingreso.fechaHoraIso
+                    )
+                }
             }
-
-            val idServidor = response.body()?.id
-                ?: throw IOException("El servidor no devolvió el ID del ingreso")
-
-            ingresoDao.marcarSincronizado(
-                idLocal = ingreso.idLocal,
-                idServidor = idServidor
-            )
         }
 
         val respuestaServidor = apiService.obtenerIngresos()
@@ -84,6 +150,14 @@ class IngresoRepository(
 
     private fun IngresoEntity.toDto() = IngresoDto(
         idLocal = idLocal,
+        numeroEntrada = numeroEntrada,
+        tipoFlujo = tipoFlujo,
+        rangoEdad = rangoEdad,
+        cantidadAcompanantes = cantidadAcompanantes,
+        fechaHora = fechaHoraIso
+    )
+
+    private fun IngresoEntity.toActualizarDto() = ActualizarIngresoRequestDto(
         numeroEntrada = numeroEntrada,
         tipoFlujo = tipoFlujo,
         rangoEdad = rangoEdad,

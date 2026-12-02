@@ -35,6 +35,7 @@ class AuthViewModel(
     private val _estadoSesion = MutableStateFlow<EstadoSesion>(EstadoSesion.Cargando)
     val estadoSesion: StateFlow<EstadoSesion> = _estadoSesion.asStateFlow()
     val nombreUsuario: Flow<String> = repository.nombreUsuario
+    val rolUsuario: Flow<String?> = repository.rolUsuario
 
     private val _estadoEdicion = MutableStateFlow(EditarPerfilUiState())
     val estadoEdicion: StateFlow<EditarPerfilUiState> = _estadoEdicion.asStateFlow()
@@ -70,7 +71,7 @@ class AuthViewModel(
 
     init {
         viewModelScope.launch {
-            repository.isLoggedIn
+            repository.sesionPersistida
                 .catch { error ->
                     if (error is IOException){
                         _estadoSesion.value = EstadoSesion.Error
@@ -78,11 +79,22 @@ class AuthViewModel(
                         throw error
                     }
                 }
-                .collect { sesionActiva ->
-                    _estadoSesion.value = if (sesionActiva){
-                        EstadoSesion.ConSesion
-                    } else {
-                        EstadoSesion.SinSesion
+                .collect { sesion ->
+                    when {
+                        !sesion.iniciada -> {
+                            _estadoSesion.value = EstadoSesion.SinSesion
+                        }
+                        sesion.rol.isNullOrBlank() || sesion.token.isNullOrBlank() -> {
+                            try {
+                                repository.cerrarSesion()
+                                _estadoSesion.value = EstadoSesion.SinSesion
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (_: Exception) {
+                                _estadoSesion.value = EstadoSesion.Error
+                            }
+                        }
+                        else -> _estadoSesion.value = EstadoSesion.ConSesion
                     }
                 }
         }
@@ -348,6 +360,7 @@ class AuthViewModel(
                 )
                 when (resultado) {
                     ResultadoLogin.Exito -> {
+                        _estadoSesion.value = EstadoSesion.ConSesion
                         _uiState.update { estadoActual ->
                             estadoActual.copy(
                                 contrasena = "",
@@ -410,6 +423,7 @@ class AuthViewModel(
             }
         }
     }
+
     fun limpiarFormulario(){
         if (_uiState.value.estaCargando){
             return

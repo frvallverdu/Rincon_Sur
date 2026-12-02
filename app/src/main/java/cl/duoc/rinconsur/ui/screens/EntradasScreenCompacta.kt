@@ -23,11 +23,14 @@ import cl.duoc.rinconsur.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreenCompacta(
+fun EntradasScreenCompacta(
     nombreUsuario: String = "",
     onNavegarAEntrada: (Int) -> Unit = {},
     onNavegarAResultados: () -> Unit = {},
+    onNavegarAEditarIngresos: () -> Unit = {},
     onNavegarAPerfil: () -> Unit = {},
+    esAdministrador: Boolean = false,
+    onNavegarAAdministracion: () -> Unit = {},
     onCerrarSesion: () -> Unit = {}
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -64,6 +67,14 @@ fun HomeScreenCompacta(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false }
                         ) {
+                            DropdownMenuItem(
+                                text = { Text("Editar ingresos") },
+                                onClick = {
+                                    menuExpanded = false
+                                    onNavegarAEditarIngresos()
+                                }
+                            )
+
                             // Opción para ver Resultados
                             DropdownMenuItem(
                                 text = { Text("Ver Resultados / Estadísticas") },
@@ -72,6 +83,16 @@ fun HomeScreenCompacta(
                                     onNavegarAResultados()
                                 }
                             )
+
+                            if (esAdministrador) {
+                                DropdownMenuItem(
+                                    text = { Text("Administrar usuarios") },
+                                    onClick = {
+                                        menuExpanded = false
+                                        onNavegarAAdministracion()
+                                    }
+                                )
+                            }
 
                             HorizontalDivider(
                                 Modifier,
