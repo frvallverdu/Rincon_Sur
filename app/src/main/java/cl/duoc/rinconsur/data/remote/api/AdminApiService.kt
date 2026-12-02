@@ -1,4 +1,5 @@
 package cl.duoc.rinconsur.data.remote.api
+// Esta interfaz declara las rutas HTTP que usa el administrador para listar y gestionar cuentas.
 
 import cl.duoc.rinconsur.data.remote.dto.ActualizarUsuarioRequestDto
 import cl.duoc.rinconsur.data.remote.dto.UsuarioAdminDto

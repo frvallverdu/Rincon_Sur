@@ -1,4 +1,5 @@
 package cl.duoc.rinconsur.ui.theme
+// Aquí se definen los colores base de la aplicación. El tema los reutiliza para mantener una apariencia consistente en todas las pantallas.
 
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color

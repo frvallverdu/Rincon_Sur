@@ -84,6 +84,7 @@ class UserRepository(
         return ResultadoRegistro.Exito
     }
 
+    // El backend valida las credenciales; la app nunca compara ni guarda la contraseña localmente.
     suspend fun iniciarSesion(
         email: String,
         contrasena: String
@@ -106,6 +107,7 @@ class UserRepository(
         }
         val respuesta = response.body()
         val usuario = respuesta?.toPerfil(emailNormalizado, "")
+        // No abrimos la sesión si faltan el token o un rol reconocido por la aplicación.
         val token = respuesta?.token?.takeIf { it.isNotBlank() }
         val rol = respuesta?.rol?.uppercase()?.takeIf {
             it == "ADMIN" || it == "TRABAJADOR"
@@ -113,6 +115,7 @@ class UserRepository(
         if (!response.isSuccessful || usuario == null || token == null || rol == null) {
             throw IOException("El servidor rechazó el inicio de sesión o no devolvió un token (HTTP ${response.code()})")
         }
+        // Se guarda el token junto con el perfil para que Retrofit pueda autenticar las siguientes solicitudes.
         userPreferences.guardarSesion(
             email = usuario.email,
             nombre = usuario.nombre,
@@ -153,6 +156,7 @@ class UserRepository(
             throw IOException("El servidor rechazó la actualización (HTTP ${response.code()})")
         }
         val usuarioActualizado = respuesta.toPerfil(emailNormalizado, nombre.trim(), fotoPerfilUri)
+        // Se guarda el token junto con el perfil para que Retrofit pueda autenticar las siguientes solicitudes.
         userPreferences.guardarSesion(
             email = usuarioActualizado.email,
             nombre = usuarioActualizado.nombre,
