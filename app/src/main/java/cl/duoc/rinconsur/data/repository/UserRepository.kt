@@ -100,11 +100,18 @@ class UserRepository(
         if (response.code() == 401 || response.code() == 403) {
             return ResultadoLogin.CredencialesIncorrectas
         }
-        val usuario = response.body()?.toPerfil(emailNormalizado, "")
-        if (!response.isSuccessful || usuario == null) {
-            throw IOException("El servidor rechazó el inicio de sesión (HTTP ${response.code()})")
+        val respuesta = response.body()
+        val usuario = respuesta?.toPerfil(emailNormalizado, "")
+        val token = respuesta?.token?.takeIf { it.isNotBlank() }
+        if (!response.isSuccessful || usuario == null || token == null) {
+            throw IOException("El servidor rechazó el inicio de sesión o no devolvió un token (HTTP ${response.code()})")
         }
-        userPreferences.guardarSesion(email = usuario.email, nombre = usuario.nombre, fotoPerfilUri = usuario.fotoPerfilUri)
+        userPreferences.guardarSesion(
+            email = usuario.email,
+            nombre = usuario.nombre,
+            fotoPerfilUri = usuario.fotoPerfilUri,
+            token = token
+        )
 
         return ResultadoLogin.Exito
     }
@@ -121,8 +128,7 @@ class UserRepository(
             authApiService.actualizarPerfil(
                 ActualizarPerfilRequestDto(
                     nombre = nombre.trim(),
-                    email = emailNormalizado,
-                    fotoPerfilUri = fotoPerfilUri
+                    email = emailNormalizado
                 )
             )
         } catch (error: CancellationException) {
@@ -133,11 +139,17 @@ class UserRepository(
         if (response.code() == 409) return ResultadoEdicionPerfil.CorreoExistente
         if (response.code() == 404) return ResultadoEdicionPerfil.UsuarioNoEncontrado
         val respuesta = response.body()
-        if (!response.isSuccessful || respuesta == null) {
+        val tokenActualizado = respuesta?.token?.takeIf { it.isNotBlank() }
+        if (!response.isSuccessful || respuesta == null || tokenActualizado == null) {
             throw IOException("El servidor rechazó la actualización (HTTP ${response.code()})")
         }
         val usuarioActualizado = respuesta.toPerfil(emailNormalizado, nombre.trim(), fotoPerfilUri)
-        userPreferences.guardarSesion(email = usuarioActualizado.email, nombre = usuarioActualizado.nombre, fotoPerfilUri = usuarioActualizado.fotoPerfilUri)
+        userPreferences.guardarSesion(
+            email = usuarioActualizado.email,
+            nombre = usuarioActualizado.nombre,
+            fotoPerfilUri = usuarioActualizado.fotoPerfilUri,
+            token = tokenActualizado
+        )
 
         return ResultadoEdicionPerfil.Exito
     }

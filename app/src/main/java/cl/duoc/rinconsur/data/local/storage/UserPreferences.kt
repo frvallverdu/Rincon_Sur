@@ -32,6 +32,7 @@ class UserSessionPrefs(context: Context) {
         val USER_EMAIL = stringPreferencesKey("user_email")
         val USER_NAME = stringPreferencesKey("user_name")
         val USER_PHOTO = stringPreferencesKey("user_photo")
+        val JWT_TOKEN = stringPreferencesKey("jwt_token")
 
     }
     /*
@@ -53,18 +54,28 @@ class UserSessionPrefs(context: Context) {
         preferences[USER_PHOTO]
     }
 
+    val token: Flow<String?> = appContext.dataStore.data.map { preferences ->
+        preferences[JWT_TOKEN]
+    }
+
     /*
         esta funcion se encarga de guardar la sesion una vez
         el usuario se registra correctamente
         usando suspend fun
      */
-    suspend fun guardarSesion(email: String, nombre: String, fotoPerfilUri: String? = null){
+    suspend fun guardarSesion(
+        email: String,
+        nombre: String,
+        fotoPerfilUri: String? = null,
+        token: String? = null
+    ) {
         appContext.dataStore.edit { preferences ->
             preferences[IS_LOGGED_IN] = true
             preferences[USER_EMAIL] = email
             preferences[USER_NAME] = nombre
             if (fotoPerfilUri == null) preferences.remove(USER_PHOTO)
             else preferences[USER_PHOTO] = fotoPerfilUri
+            if (token != null) preferences[JWT_TOKEN] = token
         }
     }
 
@@ -77,6 +88,7 @@ class UserSessionPrefs(context: Context) {
             preferences[USER_EMAIL] = ""
             preferences[USER_NAME] = ""
             preferences.remove(USER_PHOTO)
+            preferences.remove(JWT_TOKEN)
         }
     }
 }

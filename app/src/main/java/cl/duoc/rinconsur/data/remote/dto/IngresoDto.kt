@@ -4,6 +4,7 @@ package cl.duoc.rinconsur.data.remote.dto
 
 data class IngresoDto(
     val id: Long? = null,
+    val idLocal: String? = null,
     val numeroEntrada: Int,
     val tipoFlujo: String,
     val rangoEdad: String,
