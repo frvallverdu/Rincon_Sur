@@ -1,4 +1,5 @@
 package cl.duoc.rinconsur.viewmodel
+// Este estado reúne la lista de usuarios, el indicador de carga y los mensajes que se muestran en la administración.
 
 import cl.duoc.rinconsur.data.remote.dto.UsuarioAdminDto
 

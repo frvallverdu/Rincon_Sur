@@ -1,4 +1,5 @@
 package cl.duoc.rinconsur.viewmodel
+// Este ViewModel coordina la lista de usuarios y las acciones del administrador, como editar, activar, desactivar o eliminar una cuenta.
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

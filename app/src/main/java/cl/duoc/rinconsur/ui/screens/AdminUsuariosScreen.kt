@@ -1,4 +1,5 @@
 package cl.duoc.rinconsur.ui.screens
+// Esta pantalla está destinada a la administración de cuentas y presenta las acciones permitidas para gestionar usuarios.
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

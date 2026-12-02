@@ -1,4 +1,5 @@
 package cl.duoc.rinconsur.data.local.database
+// Esta clase configura Room y entrega la instancia compartida de la base de datos local.
 
 import android.content.Context
 import androidx.room.Room

@@ -1,4 +1,5 @@
 package cl.duoc.rinconsur.data.local.database
+// Este DAO contiene las consultas SQL que Room usa para leer, guardar, editar y marcar ingresos pendientes de sincronización.
 
 import androidx.room.Dao
 import androidx.room.Insert
