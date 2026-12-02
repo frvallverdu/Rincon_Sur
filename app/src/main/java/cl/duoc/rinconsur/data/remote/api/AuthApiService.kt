@@ -11,7 +11,6 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
-import retrofit2.http.Query
 
 interface AuthApiService {
 
@@ -22,7 +21,7 @@ interface AuthApiService {
     suspend fun registrar(@Body request: RegistroRequestDto): Response<AuthResponseDto>
 
     @GET("api/auth/perfil")
-    suspend fun obtenerPerfil(@Query("email") email: String): Response<AuthResponseDto>
+    suspend fun obtenerPerfil(): Response<AuthResponseDto>
 
     @PUT("api/auth/perfil")
     suspend fun actualizarPerfil(@Body request: ActualizarPerfilRequestDto): Response<AuthResponseDto>

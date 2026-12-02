@@ -19,6 +19,9 @@ interface IngresoDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertar(ingreso: IngresoEntity)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertarSiNoExiste(ingreso: IngresoEntity)
+
     @Query(
         """
         UPDATE ingresos_locales

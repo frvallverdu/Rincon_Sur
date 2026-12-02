@@ -2,8 +2,12 @@ package cl.duoc.rinconsur.data.remote
 
 /* Comentario general: Aquí se configura Retrofit, que es el cliente usado para comunicarse con el servidor. */
 
+import android.content.Context
+import cl.duoc.rinconsur.data.local.storage.UserSessionPrefs
 import cl.duoc.rinconsur.data.remote.api.AuthApiService
 import cl.duoc.rinconsur.data.remote.api.IngresoApiService
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -22,6 +26,13 @@ object RetrofitClient {
     // Cambia la BASE_URL a la dirección de tu servidor backend en MySQL (Spring Boot, Node.js, Laravel, etc.)
     const val BASE_URL = "http://10.0.2.2:8080/"
 
+    @Volatile
+    private var userSessionPrefs: UserSessionPrefs? = null
+
+    fun inicializar(context: Context) {
+        userSessionPrefs = UserSessionPrefs(context.applicationContext)
+    }
+
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         // BODY dejaría contraseñas y datos personales en Logcat.
         level = HttpLoggingInterceptor.Level.BASIC
@@ -29,6 +40,27 @@ object RetrofitClient {
 
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(loggingInterceptor)
+        .addInterceptor { chain ->
+            val solicitudOriginal = chain.request()
+            val ruta = solicitudOriginal.url.encodedPath
+            val esRutaPublica = ruta == "/api/auth/login" || ruta == "/api/auth/registro"
+
+            if (esRutaPublica) {
+                chain.proceed(solicitudOriginal)
+            } else {
+                val token = userSessionPrefs?.let { preferencias ->
+                    runBlocking { preferencias.token.first() }
+                }
+                val solicitudAutenticada = if (token.isNullOrBlank()) {
+                    solicitudOriginal
+                } else {
+                    solicitudOriginal.newBuilder()
+                        .header("Authorization", "Bearer $token")
+                        .build()
+                }
+                chain.proceed(solicitudAutenticada)
+            }
+        }
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .writeTimeout(15, TimeUnit.SECONDS)
