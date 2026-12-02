@@ -29,7 +29,7 @@ class IngresoSyncWorker(
         val dao = Database.obtenerInstancia(applicationContext).ingresoDao()
         val repository = IngresoRepository(dao)
 
-        // WorkManager llama este método cuando se cumplen las restricciones, incluida la conexión a internet.
+        // WorkManager ejecuta este proceso cuando se cumplen las restricciones, incluida la conexión a internet.
         return try {
             repository.sincronizarIngresos(RetrofitClient.ingresoApiService)
             Result.success()
