@@ -12,6 +12,8 @@ fun HomeScreen(
     onNavegarAEntrada: (Int) -> Unit = {},
     onNavegarAResultados: () -> Unit = {},
     onNavegarAPerfil: () -> Unit = {},
+    esAdministrador: Boolean = false,
+    onNavegarAAdministracion: () -> Unit = {},
     onCerrarSesion: () -> Unit = {}
 ) {
     val windowSizeClass = obtenerWindowSizeClass()
@@ -22,21 +24,35 @@ fun HomeScreen(
             onNavegarAEntrada = onNavegarAEntrada,
             onNavegarAResultados = onNavegarAResultados,
             onNavegarAPerfil = onNavegarAPerfil,
+            esAdministrador = esAdministrador,
+            onNavegarAAdministracion = onNavegarAAdministracion,
             onCerrarSesion = onCerrarSesion
         )
         WindowWidthSizeClass.Medium -> HomeScreenMediana(
             nombreUsuario = nombreUsuario,
-            onNavegarAEntrada = onNavegarAEntrada
+            onNavegarAEntrada = onNavegarAEntrada,
+            esAdministrador = esAdministrador,
+            onNavegarAAdministracion = onNavegarAAdministracion,
+            onNavegarAResultados = onNavegarAResultados,
+            onNavegarAPerfil = onNavegarAPerfil,
+            onCerrarSesion = onCerrarSesion
         )
         WindowWidthSizeClass.Expanded -> HomeScreenExpandida(
             nombreUsuario = nombreUsuario,
-            onNavegarAEntrada = onNavegarAEntrada
+            onNavegarAEntrada = onNavegarAEntrada,
+            esAdministrador = esAdministrador,
+            onNavegarAAdministracion = onNavegarAAdministracion,
+            onNavegarAResultados = onNavegarAResultados,
+            onNavegarAPerfil = onNavegarAPerfil,
+            onCerrarSesion = onCerrarSesion
         )
         else -> HomeScreenCompacta(
             nombreUsuario = nombreUsuario,
             onNavegarAEntrada = onNavegarAEntrada,
             onNavegarAResultados = onNavegarAResultados,
             onNavegarAPerfil = onNavegarAPerfil,
+            esAdministrador = esAdministrador,
+            onNavegarAAdministracion = onNavegarAAdministracion,
             onCerrarSesion = onCerrarSesion
         )
     }

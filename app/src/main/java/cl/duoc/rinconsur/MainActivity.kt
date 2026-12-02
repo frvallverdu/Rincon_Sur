@@ -34,6 +34,7 @@ import cl.duoc.rinconsur.data.sync.IngresoSyncScheduler
 import cl.duoc.rinconsur.data.repository.UserRepository
 import cl.duoc.rinconsur.navigation.Screen
 import cl.duoc.rinconsur.ui.screens.EditarPerfilScreen
+import cl.duoc.rinconsur.ui.screens.AdminUsuariosScreen
 import cl.duoc.rinconsur.ui.screens.FormularioEntradaScreen
 import cl.duoc.rinconsur.ui.screens.HomeScreen
 import cl.duoc.rinconsur.ui.screens.LoginScreen
@@ -68,6 +69,7 @@ class MainActivity : ComponentActivity() {
                 val authState by authViewModel.uiState.collectAsStateWithLifecycle()
                 val estadoSesion by authViewModel.estadoSesion.collectAsStateWithLifecycle()
                 val nombreUsuario by authViewModel.nombreUsuario.collectAsStateWithLifecycle(initialValue = "")
+                val rolUsuario by authViewModel.rolUsuario.collectAsStateWithLifecycle(initialValue = null)
                 val context = LocalContext.current
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -153,6 +155,12 @@ class MainActivity : ComponentActivity() {
                                 composable(Screen.Inicio.route) {
                                     HomeScreen(
                                         nombreUsuario = nombreUsuario,
+                                        esAdministrador = rolUsuario == "ADMIN",
+                                        onNavegarAAdministracion = {
+                                            navController.navigate(Screen.AdministrarUsuarios.route) {
+                                                launchSingleTop = true
+                                            }
+                                        },
                                         onNavegarAEntrada = { numeroEntrada ->
                                             navController.navigate(Screen.VerificarEntrada(numeroEntrada).buildRoute()) {
                                                 launchSingleTop = true
@@ -215,6 +223,17 @@ class MainActivity : ComponentActivity() {
                                         onGuardar = authViewModel::guardarPerfil,
                                         onCancelar = { navController.popBackStack() }
                                     )
+                                }
+                                composable(Screen.AdministrarUsuarios.route) {
+                                    if (rolUsuario == "ADMIN") {
+                                        AdminUsuariosScreen(
+                                            onVolver = { navController.popBackStack() }
+                                        )
+                                    } else {
+                                        LaunchedEffect(rolUsuario) {
+                                            navController.popBackStack()
+                                        }
+                                    }
                                 }
                                 composable(
                                     route = Screen.VerificarEntrada.ROUTE,

@@ -5,6 +5,7 @@ package cl.duoc.rinconsur.data.remote
 import android.content.Context
 import cl.duoc.rinconsur.data.local.storage.UserSessionPrefs
 import cl.duoc.rinconsur.data.remote.api.AuthApiService
+import cl.duoc.rinconsur.data.remote.api.AdminApiService
 import cl.duoc.rinconsur.data.remote.api.IngresoApiService
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -45,21 +46,32 @@ object RetrofitClient {
             val ruta = solicitudOriginal.url.encodedPath
             val esRutaPublica = ruta == "/api/auth/login" || ruta == "/api/auth/registro"
 
-            if (esRutaPublica) {
-                chain.proceed(solicitudOriginal)
+            val solicitudAutenticada = if (esRutaPublica) {
+                solicitudOriginal
             } else {
                 val token = userSessionPrefs?.let { preferencias ->
                     runBlocking { preferencias.token.first() }
                 }
-                val solicitudAutenticada = if (token.isNullOrBlank()) {
+                if (token.isNullOrBlank()) {
                     solicitudOriginal
                 } else {
                     solicitudOriginal.newBuilder()
                         .header("Authorization", "Bearer $token")
                         .build()
                 }
-                chain.proceed(solicitudAutenticada)
             }
+
+            val respuesta = chain.proceed(solicitudAutenticada)
+            if (!esRutaPublica && respuesta.code == 401) {
+                userSessionPrefs?.let { preferencias ->
+                    try {
+                        runBlocking { preferencias.cerrarSesion() }
+                    } catch (_: Exception) {
+                        // La respuesta original 401 sigue siendo la señal para la app.
+                    }
+                }
+            }
+            respuesta
         }
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
@@ -80,5 +92,9 @@ object RetrofitClient {
 
     val ingresoApiService: IngresoApiService by lazy {
         retrofit.create(IngresoApiService::class.java)
+    }
+
+    val adminApiService: AdminApiService by lazy {
+        retrofit.create(AdminApiService::class.java)
     }
 }

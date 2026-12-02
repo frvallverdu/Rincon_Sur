@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import cl.duoc.rinconsur.data.repository.ResultadoLogin
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import java.io.IOException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
@@ -35,6 +36,7 @@ class AuthViewModel(
     private val _estadoSesion = MutableStateFlow<EstadoSesion>(EstadoSesion.Cargando)
     val estadoSesion: StateFlow<EstadoSesion> = _estadoSesion.asStateFlow()
     val nombreUsuario: Flow<String> = repository.nombreUsuario
+    val rolUsuario: Flow<String?> = repository.rolUsuario
 
     private val _estadoEdicion = MutableStateFlow(EditarPerfilUiState())
     val estadoEdicion: StateFlow<EditarPerfilUiState> = _estadoEdicion.asStateFlow()
@@ -70,7 +72,13 @@ class AuthViewModel(
 
     init {
         viewModelScope.launch {
-            repository.isLoggedIn
+            combine(
+                repository.isLoggedIn,
+                repository.rolUsuario,
+                repository.token
+            ) { sesionActiva, rol, token ->
+                Triple(sesionActiva, rol, token)
+            }
                 .catch { error ->
                     if (error is IOException){
                         _estadoSesion.value = EstadoSesion.Error
@@ -78,11 +86,20 @@ class AuthViewModel(
                         throw error
                     }
                 }
-                .collect { sesionActiva ->
-                    _estadoSesion.value = if (sesionActiva){
-                        EstadoSesion.ConSesion
-                    } else {
-                        EstadoSesion.SinSesion
+                .collect { (sesionActiva, rol, token) ->
+                    when {
+                        !sesionActiva -> _estadoSesion.value = EstadoSesion.SinSesion
+                        rol.isNullOrBlank() || token.isNullOrBlank() -> {
+                            try {
+                                repository.cerrarSesion()
+                                _estadoSesion.value = EstadoSesion.SinSesion
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (_: Exception) {
+                                _estadoSesion.value = EstadoSesion.Error
+                            }
+                        }
+                        else -> _estadoSesion.value = EstadoSesion.ConSesion
                     }
                 }
         }

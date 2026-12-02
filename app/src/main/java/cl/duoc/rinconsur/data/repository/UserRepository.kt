@@ -42,6 +42,8 @@ class UserRepository(
 ) {
     val isLoggedIn: Flow<Boolean> = userPreferences.isLoggedIn
     val nombreUsuario: Flow<String> = userPreferences.nombreUsuario
+    val rolUsuario: Flow<String?> = userPreferences.rolUsuario
+    val token: Flow<String?> = userPreferences.token
 
     val perfilUsuario: Flow<PerfilUsuario?> = combine(
         userPreferences.nombreUsuario,
@@ -103,14 +105,18 @@ class UserRepository(
         val respuesta = response.body()
         val usuario = respuesta?.toPerfil(emailNormalizado, "")
         val token = respuesta?.token?.takeIf { it.isNotBlank() }
-        if (!response.isSuccessful || usuario == null || token == null) {
+        val rol = respuesta?.rol?.uppercase()?.takeIf {
+            it == "ADMIN" || it == "TRABAJADOR"
+        }
+        if (!response.isSuccessful || usuario == null || token == null || rol == null) {
             throw IOException("El servidor rechazó el inicio de sesión o no devolvió un token (HTTP ${response.code()})")
         }
         userPreferences.guardarSesion(
             email = usuario.email,
             nombre = usuario.nombre,
             fotoPerfilUri = usuario.fotoPerfilUri,
-            token = token
+            token = token,
+            rol = rol
         )
 
         return ResultadoLogin.Exito
@@ -140,7 +146,8 @@ class UserRepository(
         if (response.code() == 404) return ResultadoEdicionPerfil.UsuarioNoEncontrado
         val respuesta = response.body()
         val tokenActualizado = respuesta?.token?.takeIf { it.isNotBlank() }
-        if (!response.isSuccessful || respuesta == null || tokenActualizado == null) {
+        val rolActualizado = respuesta?.rol ?: userPreferences.rolUsuario.first()
+        if (!response.isSuccessful || respuesta == null || tokenActualizado == null || rolActualizado.isNullOrBlank()) {
             throw IOException("El servidor rechazó la actualización (HTTP ${response.code()})")
         }
         val usuarioActualizado = respuesta.toPerfil(emailNormalizado, nombre.trim(), fotoPerfilUri)
@@ -148,7 +155,8 @@ class UserRepository(
             email = usuarioActualizado.email,
             nombre = usuarioActualizado.nombre,
             fotoPerfilUri = usuarioActualizado.fotoPerfilUri,
-            token = tokenActualizado
+            token = tokenActualizado,
+            rol = rolActualizado
         )
 
         return ResultadoEdicionPerfil.Exito

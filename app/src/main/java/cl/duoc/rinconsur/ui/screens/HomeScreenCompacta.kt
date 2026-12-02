@@ -28,6 +28,8 @@ fun HomeScreenCompacta(
     onNavegarAEntrada: (Int) -> Unit = {},
     onNavegarAResultados: () -> Unit = {},
     onNavegarAPerfil: () -> Unit = {},
+    esAdministrador: Boolean = false,
+    onNavegarAAdministracion: () -> Unit = {},
     onCerrarSesion: () -> Unit = {}
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -72,6 +74,16 @@ fun HomeScreenCompacta(
                                     onNavegarAResultados()
                                 }
                             )
+
+                            if (esAdministrador) {
+                                DropdownMenuItem(
+                                    text = { Text("Administrar usuarios") },
+                                    onClick = {
+                                        menuExpanded = false
+                                        onNavegarAAdministracion()
+                                    }
+                                )
+                            }
 
                             HorizontalDivider(
                                 Modifier,

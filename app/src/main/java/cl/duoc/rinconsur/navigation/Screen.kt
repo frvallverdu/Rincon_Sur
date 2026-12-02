@@ -15,6 +15,8 @@ sealed class Screen(val route: String) {
     data object Perfil : Screen("perfil")
 
     data object EditarPerfil : Screen("editar-perfil")
+
+    data object AdministrarUsuarios : Screen("administrar-usuarios")
     data class VerificarEntrada(
         val numeroEntrada: Int
     ) : Screen(ROUTE){
