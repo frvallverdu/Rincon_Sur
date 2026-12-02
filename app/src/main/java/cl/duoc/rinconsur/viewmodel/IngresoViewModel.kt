@@ -23,6 +23,8 @@ class IngresoViewModel(application: Application) : AndroidViewModel(application)
     )
     private val _mensajeRegistro = MutableStateFlow<String?>(null)
     val mensajeRegistro = _mensajeRegistro.asStateFlow()
+    private val _mensajeGestion = MutableStateFlow<String?>(null)
+    val mensajeGestion = _mensajeGestion.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -38,6 +40,7 @@ class IngresoViewModel(application: Application) : AndroidViewModel(application)
 
     // Expone los registros guardados en el Repositorio (Capa de Datos)
     val registrosPorPuerta get() = repository.registrosPorPuerta
+    val ingresos get() = repository.ingresos
 
     /**
      * Guarda un nuevo ingreso delegándolo al repositorio de datos.
@@ -63,6 +66,48 @@ class IngresoViewModel(application: Application) : AndroidViewModel(application)
                 throw error
             } catch (_: Exception) {
                 _mensajeRegistro.value = "No se pudo guardar el ingreso en el dispositivo."
+            }
+        }
+    }
+
+    fun actualizarIngreso(
+        idLocal: String,
+        numeroEntrada: Int,
+        tipoFlujo: String,
+        rangoEdad: String,
+        cantidadAcompanantes: Int
+    ) {
+        viewModelScope.launch {
+            _mensajeGestion.value = null
+            try {
+                repository.actualizarIngreso(
+                    idLocal = idLocal,
+                    numeroEntrada = numeroEntrada,
+                    tipoFlujo = tipoFlujo,
+                    rangoEdad = rangoEdad,
+                    cantidadAcompanantes = cantidadAcompanantes
+                )
+                IngresoSyncScheduler.programar(getApplication<Application>())
+                _mensajeGestion.value = "Cambios guardados; se sincronizarán cuando haya conexión."
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                _mensajeGestion.value = "No se pudo actualizar el ingreso."
+            }
+        }
+    }
+
+    fun eliminarIngreso(idLocal: String) {
+        viewModelScope.launch {
+            _mensajeGestion.value = null
+            try {
+                repository.eliminarIngreso(idLocal)
+                IngresoSyncScheduler.programar(getApplication<Application>())
+                _mensajeGestion.value = "Ingreso eliminado; el cambio se sincronizará cuando haya conexión."
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                _mensajeGestion.value = "No se pudo eliminar el ingreso."
             }
         }
     }

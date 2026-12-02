@@ -3,11 +3,13 @@ package cl.duoc.rinconsur.data.local.database
 import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import cl.duoc.rinconsur.data.local.database.entity.IngresoEntity
 
 @androidx.room.Database(
     entities = [IngresoEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class Database : RoomDatabase() {
@@ -15,6 +17,14 @@ abstract class Database : RoomDatabase() {
     abstract fun ingresoDao(): IngresoDao
 
     companion object {
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE ingresos_locales ADD COLUMN eliminadoPendiente INTEGER NOT NULL DEFAULT 0"
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: Database? = null
 
@@ -24,7 +34,9 @@ abstract class Database : RoomDatabase() {
                     context.applicationContext,
                     Database::class.java,
                     "rincon_sur_offline.db"
-                ).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2)
+                    .build()
+                    .also { INSTANCE = it }
             }
         }
     }

@@ -5,6 +5,7 @@ package cl.duoc.rinconsur.data.remote
 import android.content.Context
 import cl.duoc.rinconsur.data.local.storage.UserSessionPrefs
 import cl.duoc.rinconsur.data.remote.api.AuthApiService
+import cl.duoc.rinconsur.data.remote.api.AdminApiService
 import cl.duoc.rinconsur.data.remote.api.IngresoApiService
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -19,12 +20,12 @@ import java.util.concurrent.TimeUnit
  *
  * NOTA PARA DESARROLLO / PRUEBAS LOCALES:
  * - Emulador Android ➔ Usa "http://10.0.2.2:8080/" para conectar al localhost de tu PC.
- * - Dispositivo físico ➔ Usa la IP local de tu PC (ej: "http://192.168.1.50:8080/").
+ * - Teléfono físico en la red local actual ➔ Usa "http://192.168.4.79:8080/".
  */
 object RetrofitClient {
 
     // Cambia la BASE_URL a la dirección de tu servidor backend en MySQL (Spring Boot, Node.js, Laravel, etc.)
-    const val BASE_URL = "http://10.0.2.2:8080/"
+    const val BASE_URL = "http://192.168.4.79:8080/"
 
     @Volatile
     private var userSessionPrefs: UserSessionPrefs? = null
@@ -45,21 +46,32 @@ object RetrofitClient {
             val ruta = solicitudOriginal.url.encodedPath
             val esRutaPublica = ruta == "/api/auth/login" || ruta == "/api/auth/registro"
 
-            if (esRutaPublica) {
-                chain.proceed(solicitudOriginal)
+            val solicitudAutenticada = if (esRutaPublica) {
+                solicitudOriginal
             } else {
                 val token = userSessionPrefs?.let { preferencias ->
                     runBlocking { preferencias.token.first() }
                 }
-                val solicitudAutenticada = if (token.isNullOrBlank()) {
+                if (token.isNullOrBlank()) {
                     solicitudOriginal
                 } else {
                     solicitudOriginal.newBuilder()
                         .header("Authorization", "Bearer $token")
                         .build()
                 }
-                chain.proceed(solicitudAutenticada)
             }
+
+            val respuesta = chain.proceed(solicitudAutenticada)
+            if (!esRutaPublica && respuesta.code == 401) {
+                userSessionPrefs?.let { preferencias ->
+                    try {
+                        runBlocking { preferencias.cerrarSesion() }
+                    } catch (_: Exception) {
+                        // La respuesta original 401 sigue siendo la señal para la app.
+                    }
+                }
+            }
+            respuesta
         }
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
@@ -80,5 +92,9 @@ object RetrofitClient {
 
     val ingresoApiService: IngresoApiService by lazy {
         retrofit.create(IngresoApiService::class.java)
+    }
+
+    val adminApiService: AdminApiService by lazy {
+        retrofit.create(AdminApiService::class.java)
     }
 }

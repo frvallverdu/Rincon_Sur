@@ -21,6 +21,12 @@ import kotlinx.coroutines.flow.map
  */
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore("user_session_prefs")
 
+data class SesionPersistida(
+    val iniciada: Boolean,
+    val rol: String?,
+    val token: String?
+)
+
 class UserSessionPrefs(context: Context) {
     private val appContext = context.applicationContext
     /*
@@ -33,6 +39,7 @@ class UserSessionPrefs(context: Context) {
         val USER_NAME = stringPreferencesKey("user_name")
         val USER_PHOTO = stringPreferencesKey("user_photo")
         val JWT_TOKEN = stringPreferencesKey("jwt_token")
+        val USER_ROLE = stringPreferencesKey("user_role")
 
     }
     /*
@@ -58,6 +65,18 @@ class UserSessionPrefs(context: Context) {
         preferences[JWT_TOKEN]
     }
 
+    val rolUsuario: Flow<String?> = appContext.dataStore.data.map { preferences ->
+        preferences[USER_ROLE]
+    }
+
+    val sesionPersistida: Flow<SesionPersistida> = appContext.dataStore.data.map { preferences ->
+        SesionPersistida(
+            iniciada = preferences[IS_LOGGED_IN] ?: false,
+            rol = preferences[USER_ROLE],
+            token = preferences[JWT_TOKEN]
+        )
+    }
+
     /*
         esta funcion se encarga de guardar la sesion una vez
         el usuario se registra correctamente
@@ -67,7 +86,8 @@ class UserSessionPrefs(context: Context) {
         email: String,
         nombre: String,
         fotoPerfilUri: String? = null,
-        token: String? = null
+        token: String? = null,
+        rol: String? = null
     ) {
         appContext.dataStore.edit { preferences ->
             preferences[IS_LOGGED_IN] = true
@@ -76,6 +96,7 @@ class UserSessionPrefs(context: Context) {
             if (fotoPerfilUri == null) preferences.remove(USER_PHOTO)
             else preferences[USER_PHOTO] = fotoPerfilUri
             if (token != null) preferences[JWT_TOKEN] = token
+            if (rol != null) preferences[USER_ROLE] = rol
         }
     }
 
@@ -89,6 +110,7 @@ class UserSessionPrefs(context: Context) {
             preferences[USER_NAME] = ""
             preferences.remove(USER_PHOTO)
             preferences.remove(JWT_TOKEN)
+            preferences.remove(USER_ROLE)
         }
     }
 }

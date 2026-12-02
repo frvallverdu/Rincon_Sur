@@ -7,5 +7,7 @@ data class AuthResponseDto(
     val id: Long = 0,
     val nombre: String = "",
     val email: String = "",
-    val fotoPerfilUri: String? = null
+    val fotoPerfilUri: String? = null,
+    val rol: String? = null,
+    val activo: Boolean? = null
 )
