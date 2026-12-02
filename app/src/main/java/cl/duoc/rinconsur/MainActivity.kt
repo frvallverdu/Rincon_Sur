@@ -29,6 +29,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import cl.duoc.rinconsur.data.local.storage.UserSessionPrefs
+import cl.duoc.rinconsur.data.remote.RetrofitClient
+import cl.duoc.rinconsur.data.sync.IngresoSyncScheduler
 import cl.duoc.rinconsur.data.repository.UserRepository
 import cl.duoc.rinconsur.navigation.Screen
 import cl.duoc.rinconsur.ui.screens.EditarPerfilScreen
@@ -58,6 +60,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RetrofitClient.inicializar(applicationContext)
         enableEdgeToEdge()
         setContent {
             MaterialTheme {
@@ -254,6 +257,9 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             LaunchedEffect(estadoSesion) {
+                                if (estadoSesion == EstadoSesion.ConSesion) {
+                                    IngresoSyncScheduler.programar(context)
+                                }
                                 val rutaActual = navController.currentDestination?.route
                                 val estaEnAutenticacion =
                                     rutaActual == Screen.Login.route || rutaActual == Screen.Registro.route

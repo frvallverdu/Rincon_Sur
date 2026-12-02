@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -47,6 +48,7 @@ dependencies {
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.work.runtime.ktx)
 
     // Android
     implementation(libs.androidx.core.ktx)
@@ -76,6 +78,10 @@ dependencies {
 
     // DataStore (Sesión activa de usuario)
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // Room (base de datos local SQLite)
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
 
     //Dependencia de la Ubicación
     implementation("com.google.android.gms:play-services-location:21.4.0")
