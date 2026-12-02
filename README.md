@@ -111,9 +111,12 @@ También puedes instalar la versión debug desde PowerShell, en la carpeta del p
 
 ## 6. Capturas del APK firmado y del archivo `.jks`
 
-Las capturas del APK firmado y del archivo `.jks` se agregarán cuando estén disponibles. Por ahora, esta entrega no incluye imágenes de evidencia.
+<img width="1116" height="61" alt="Screenshot From 2026-12-02 17-53-16" src="https://github.com/user-attachments/assets/f2c67add-4188-4e39-86e0-c591b5571c33" />
 
-No agregues el archivo `.jks` real al repositorio, ya que contiene la clave privada usada para firmar la aplicación.
+<img width="1133" height="106" alt="Screenshot From 2026-12-02 17-53-23" src="https://github.com/user-attachments/assets/606e3344-86d4-45c2-9bd8-c30092bcc6a7" />
+
+
+
 ## Tecnologías
 
 - **Android:** Kotlin, Jetpack Compose, Material Design 3, ViewModel y corrutinas.
