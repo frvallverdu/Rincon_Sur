@@ -17,7 +17,6 @@ import kotlinx.coroutines.launch
 import cl.duoc.rinconsur.data.repository.ResultadoLogin
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.combine
 import java.io.IOException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
@@ -72,13 +71,7 @@ class AuthViewModel(
 
     init {
         viewModelScope.launch {
-            combine(
-                repository.isLoggedIn,
-                repository.rolUsuario,
-                repository.token
-            ) { sesionActiva, rol, token ->
-                Triple(sesionActiva, rol, token)
-            }
+            repository.sesionPersistida
                 .catch { error ->
                     if (error is IOException){
                         _estadoSesion.value = EstadoSesion.Error
@@ -86,10 +79,12 @@ class AuthViewModel(
                         throw error
                     }
                 }
-                .collect { (sesionActiva, rol, token) ->
+                .collect { sesion ->
                     when {
-                        !sesionActiva -> _estadoSesion.value = EstadoSesion.SinSesion
-                        rol.isNullOrBlank() || token.isNullOrBlank() -> {
+                        !sesion.iniciada -> {
+                            _estadoSesion.value = EstadoSesion.SinSesion
+                        }
+                        sesion.rol.isNullOrBlank() || sesion.token.isNullOrBlank() -> {
                             try {
                                 repository.cerrarSesion()
                                 _estadoSesion.value = EstadoSesion.SinSesion
@@ -365,6 +360,7 @@ class AuthViewModel(
                 )
                 when (resultado) {
                     ResultadoLogin.Exito -> {
+                        _estadoSesion.value = EstadoSesion.ConSesion
                         _uiState.update { estadoActual ->
                             estadoActual.copy(
                                 contrasena = "",
@@ -427,6 +423,7 @@ class AuthViewModel(
             }
         }
     }
+
     fun limpiarFormulario(){
         if (_uiState.value.estaCargando){
             return

@@ -35,6 +35,11 @@ class AdminUsuariosRepository(
         if (!response.isSuccessful) throw HttpException(response)
     }
 
+    suspend fun activarUsuario(id: Long) {
+        val response = adminApiService.activarUsuario(id)
+        if (!response.isSuccessful) throw HttpException(response)
+    }
+
     suspend fun eliminarUsuario(id: Long) {
         val response = adminApiService.eliminarUsuario(id)
         if (!response.isSuccessful) throw HttpException(response)

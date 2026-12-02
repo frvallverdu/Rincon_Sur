@@ -21,6 +21,12 @@ import kotlinx.coroutines.flow.map
  */
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore("user_session_prefs")
 
+data class SesionPersistida(
+    val iniciada: Boolean,
+    val rol: String?,
+    val token: String?
+)
+
 class UserSessionPrefs(context: Context) {
     private val appContext = context.applicationContext
     /*
@@ -61,6 +67,14 @@ class UserSessionPrefs(context: Context) {
 
     val rolUsuario: Flow<String?> = appContext.dataStore.data.map { preferences ->
         preferences[USER_ROLE]
+    }
+
+    val sesionPersistida: Flow<SesionPersistida> = appContext.dataStore.data.map { preferences ->
+        SesionPersistida(
+            iniciada = preferences[IS_LOGGED_IN] ?: false,
+            rol = preferences[USER_ROLE],
+            token = preferences[JWT_TOKEN]
+        )
     }
 
     /*

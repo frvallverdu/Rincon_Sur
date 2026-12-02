@@ -20,12 +20,12 @@ import java.util.concurrent.TimeUnit
  *
  * NOTA PARA DESARROLLO / PRUEBAS LOCALES:
  * - Emulador Android ➔ Usa "http://10.0.2.2:8080/" para conectar al localhost de tu PC.
- * - Dispositivo físico ➔ Usa la IP local de tu PC (ej: "http://192.168.1.50:8080/").
+ * - Teléfono físico en la red local actual ➔ Usa "http://192.168.4.79:8080/".
  */
 object RetrofitClient {
 
     // Cambia la BASE_URL a la dirección de tu servidor backend en MySQL (Spring Boot, Node.js, Laravel, etc.)
-    const val BASE_URL = "http://10.0.2.2:8080/"
+    const val BASE_URL = "http://192.168.4.79:8080/"
 
     @Volatile
     private var userSessionPrefs: UserSessionPrefs? = null

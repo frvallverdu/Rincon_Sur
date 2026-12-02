@@ -120,6 +120,7 @@ fun AdminUsuariosScreen(
                             habilitado = !estado.operacionEnCurso,
                             onEditar = { usuarioEditando = usuario },
                             onDesactivar = { usuarioDesactivando = usuario },
+                            onActivar = { viewModel.activarUsuario(usuario.id) },
                             onEliminar = { usuarioEliminando = usuario }
                         )
                     }
@@ -175,6 +176,7 @@ private fun UsuarioAdminCard(
     habilitado: Boolean,
     onEditar: () -> Unit,
     onDesactivar: () -> Unit,
+    onActivar: () -> Unit,
     onEliminar: () -> Unit
 ) {
     Card(
@@ -197,6 +199,10 @@ private fun UsuarioAdminCard(
                 if (usuario.activo) {
                     TextButton(onClick = onDesactivar, enabled = habilitado) {
                         Text("Desactivar")
+                    }
+                } else {
+                    TextButton(onClick = onActivar, enabled = habilitado) {
+                        Text("Activar")
                     }
                 }
                 TextButton(onClick = onEliminar, enabled = habilitado) {

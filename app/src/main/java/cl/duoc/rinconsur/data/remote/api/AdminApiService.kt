@@ -24,6 +24,9 @@ interface AdminApiService {
     @PATCH("api/admin/usuarios/{id}/desactivar")
     suspend fun desactivarUsuario(@Path("id") id: Long): Response<Unit>
 
+    @PATCH("api/admin/usuarios/{id}/activar")
+    suspend fun activarUsuario(@Path("id") id: Long): Response<Unit>
+
     @DELETE("api/admin/usuarios/{id}")
     suspend fun eliminarUsuario(@Path("id") id: Long): Response<Unit>
 }

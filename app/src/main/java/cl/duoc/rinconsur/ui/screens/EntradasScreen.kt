@@ -7,10 +7,11 @@ import cl.duoc.rinconsur.ui.utils.obtenerWindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 
 @Composable
-fun HomeScreen(
+fun EntradasScreen(
     nombreUsuario: String = "",
     onNavegarAEntrada: (Int) -> Unit = {},
     onNavegarAResultados: () -> Unit = {},
+    onNavegarAEditarIngresos: () -> Unit = {},
     onNavegarAPerfil: () -> Unit = {},
     esAdministrador: Boolean = false,
     onNavegarAAdministracion: () -> Unit = {},
@@ -19,37 +20,41 @@ fun HomeScreen(
     val windowSizeClass = obtenerWindowSizeClass()
 
     when (windowSizeClass.widthSizeClass) {
-        WindowWidthSizeClass.Compact -> HomeScreenCompacta(
+        WindowWidthSizeClass.Compact -> EntradasScreenCompacta(
             nombreUsuario = nombreUsuario,
             onNavegarAEntrada = onNavegarAEntrada,
             onNavegarAResultados = onNavegarAResultados,
+            onNavegarAEditarIngresos = onNavegarAEditarIngresos,
             onNavegarAPerfil = onNavegarAPerfil,
             esAdministrador = esAdministrador,
             onNavegarAAdministracion = onNavegarAAdministracion,
             onCerrarSesion = onCerrarSesion
         )
-        WindowWidthSizeClass.Medium -> HomeScreenMediana(
+        WindowWidthSizeClass.Medium -> EntradasScreenMediana(
             nombreUsuario = nombreUsuario,
             onNavegarAEntrada = onNavegarAEntrada,
             esAdministrador = esAdministrador,
             onNavegarAAdministracion = onNavegarAAdministracion,
             onNavegarAResultados = onNavegarAResultados,
+            onNavegarAEditarIngresos = onNavegarAEditarIngresos,
             onNavegarAPerfil = onNavegarAPerfil,
             onCerrarSesion = onCerrarSesion
         )
-        WindowWidthSizeClass.Expanded -> HomeScreenExpandida(
+        WindowWidthSizeClass.Expanded -> EntradasScreenExpandida(
             nombreUsuario = nombreUsuario,
             onNavegarAEntrada = onNavegarAEntrada,
             esAdministrador = esAdministrador,
             onNavegarAAdministracion = onNavegarAAdministracion,
             onNavegarAResultados = onNavegarAResultados,
+            onNavegarAEditarIngresos = onNavegarAEditarIngresos,
             onNavegarAPerfil = onNavegarAPerfil,
             onCerrarSesion = onCerrarSesion
         )
-        else -> HomeScreenCompacta(
+        else -> EntradasScreenCompacta(
             nombreUsuario = nombreUsuario,
             onNavegarAEntrada = onNavegarAEntrada,
             onNavegarAResultados = onNavegarAResultados,
+            onNavegarAEditarIngresos = onNavegarAEditarIngresos,
             onNavegarAPerfil = onNavegarAPerfil,
             esAdministrador = esAdministrador,
             onNavegarAAdministracion = onNavegarAAdministracion,

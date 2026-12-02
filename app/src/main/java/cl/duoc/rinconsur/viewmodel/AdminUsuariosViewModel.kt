@@ -52,6 +52,12 @@ class AdminUsuariosViewModel : ViewModel() {
         }
     }
 
+    fun activarUsuario(id: Long) {
+        ejecutarAccion("Usuario activado") {
+            repository.activarUsuario(id)
+        }
+    }
+
     fun eliminarUsuario(id: Long) {
         ejecutarAccion("Usuario eliminado") {
             repository.eliminarUsuario(id)
